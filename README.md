@@ -25,6 +25,7 @@ Node.js 22 이상이 필요합니다 (`.nvmrc` 기준 26).
 npm install      # 의존성 설치
 npm run dev      # 개발 서버 (http://localhost:5173)
 npm test         # 단위 테스트
+npm run test:rules  # Firestore 보안 규칙 테스트 (Firestore 에뮬레이터, Java 21 이상 필요)
 npm run lint     # 린트
 npm run build    # 프로덕션 빌드 (dist/)
 ```
