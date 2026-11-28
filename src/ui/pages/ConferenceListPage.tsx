@@ -5,6 +5,7 @@ import {
   SORT_STRATEGIES,
   TIME_DISPLAYS,
   buildConferenceList,
+  specFromFilter,
   type ConferenceFilter,
 } from '../../domain/conferenceList'
 import { ConferenceCard } from '../components/ConferenceCard'
@@ -23,6 +24,7 @@ export function ConferenceListPage() {
   const sort = SORT_STRATEGIES.find((s) => s.id === sortId) ?? SORT_STRATEGIES[0]
   const display = TIME_DISPLAYS.find((d) => d.id === displayId) ?? TIME_DISPLAYS[0]
 
+  const filterLabel = useMemo(() => specFromFilter(filter).describe(), [filter])
   const bookmarkItems = bookmarks.items
   const list = useMemo(
     () =>
@@ -135,7 +137,8 @@ export function ConferenceListPage() {
         {state.status === 'ready' && state.conferences.length > 0 && (
           <>
             <p className="mb-2 text-sm text-slate-500">
-              {list.length} {list.length === 1 ? 'conference' : 'conferences'} · times in {display.label}
+              {list.length} {list.length === 1 ? 'conference' : 'conferences'}
+              {filterLabel && ` · ${filterLabel}`} · times in {display.label}
             </p>
             {list.length === 0 ? (
               <div className="py-10 text-center text-slate-500">

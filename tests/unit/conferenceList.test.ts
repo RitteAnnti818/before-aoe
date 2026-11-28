@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { MEMO_MAX_LENGTH, validateMemo } from '../../src/domain/bookmark'
 import type { Conference } from '../../src/domain/conference'
 import {
+  AllOf,
+  AnyOf,
+  FieldIs,
+  HasOpenDeadline,
+  specFromFilter,
+  type ConferenceSpec,
+} from '../../src/domain/filters'
+import {
   AOE_DISPLAY,
   EMPTY_FILTER,
   KST_DISPLAY,
@@ -127,6 +135,43 @@ describe('즐겨찾기 필터', () => {
 
   it('즐겨찾기가 없으면 빈 목록', () => {
     expect(buildConferenceList(ALL, { ...EMPTY_FILTER, bookmarkedOnly: true }, sortByTitle, CTX)).toEqual([])
+  })
+})
+
+describe('필터 조건 트리 (Composite)', () => {
+  it('Leaf 와 Composite 를 같은 인터페이스로 중첩해 쓴다', () => {
+    const visionOrRobotics = new AnyOf([new FieldIs('vision'), new FieldIs('robotics')])
+    const spec = new AllOf([visionOrRobotics, new HasOpenDeadline()])
+    const passed = ALL.filter((c) => spec.isSatisfiedBy(c, CTX)).map((c) => c.id)
+    expect(passed.sort()).toEqual(['iccv27', 'rss27', 'wacv27'])
+  })
+
+  it('빈 Composite 는 모두 통과', () => {
+    expect(ALL.every((c) => new AllOf([]).isSatisfiedBy(c, CTX))).toBe(true)
+    expect(ALL.every((c) => new AnyOf([]).isSatisfiedBy(c, CTX))).toBe(true)
+  })
+
+  it('화면 필터를 조건 트리로 바꾸고, 사람이 읽는 설명을 만든다', () => {
+    const spec = specFromFilter({ fields: ['vision', 'ml'], query: ' Seoul ', openOnly: true, bookmarkedOnly: true })
+    expect(spec.describe()).toBe('Vision or AI/ML · "seoul" · open deadlines · bookmarked')
+    expect(specFromFilter(EMPTY_FILTER).describe()).toBe('')
+  })
+
+  it('새 조건은 Leaf 클래스만 추가하면 기존 조건과 조합된다', () => {
+    class YearIs implements ConferenceSpec {
+      private readonly year: number
+      constructor(year: number) {
+        this.year = year
+      }
+      isSatisfiedBy(c: Conference) {
+        return c.year === this.year
+      }
+      describe() {
+        return String(this.year)
+      }
+    }
+    const spec = new AllOf([new FieldIs('vision'), new YearIs(2026)])
+    expect(ALL.filter((c) => spec.isSatisfiedBy(c, CTX)).map((c) => c.id)).toEqual(['eccv26'])
   })
 })
 
