@@ -21,6 +21,12 @@ export class FirestoreWriter implements ConferenceWriter {
           ...d,
           at: d.at ? Timestamp.fromDate(d.at) : null,
         })),
+        guideline: c.guideline
+          ? {
+              ...c.guideline,
+              stages: c.guideline.stages.map((s) => (s.at ? { ...s, at: Timestamp.fromDate(s.at) } : s)),
+            }
+          : FieldValue.delete(),
         active: true,
         syncedAt: FieldValue.serverTimestamp(),
       })
@@ -39,6 +45,9 @@ export class FirestoreWriter implements ConferenceWriter {
     if (existing) return existing
     const json = process.env.FIREBASE_SERVICE_ACCOUNT
     if (!json) throw new Error('FIREBASE_SERVICE_ACCOUNT 환경 변수가 없습니다. (서비스 계정 JSON)')
-    return initializeApp({ credential: cert(JSON.parse(json)) })
+    const app = initializeApp({ credential: cert(JSON.parse(json)) })
+    // 선택 항목(round, note 등)이 undefined 여도 저장이 실패하지 않도록 한다.
+    getFirestore(app).settings({ ignoreUndefinedProperties: true })
+    return app
   }
 }

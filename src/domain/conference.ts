@@ -1,3 +1,5 @@
+import type { SubmissionGuideline } from './guideline.ts'
+
 /**
  * 앱 전체가 공유하는 학회(Conference) 공통 형식.
  * 데이터 소스(ccf-deadlines, 수동 보정 파일 …)마다 형식이 달라도
@@ -54,6 +56,8 @@ export interface Conference {
   sources: string[]
   /** 마감을 추정했다면 근거가 된 직전 회차 ID (예: iccv25) */
   estimatedFrom?: string
+  /** 투고 규정. 공식 정보를 확인하지 못한 학회는 없음 */
+  guideline?: SubmissionGuideline
 }
 
 /** 공식 발표된(추정이 아닌) 날짜가 있는 마감인지. 투고 계획의 대상 마감은 이것만 허용한다. */

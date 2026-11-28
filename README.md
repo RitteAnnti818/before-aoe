@@ -35,10 +35,12 @@ npm run build    # 프로덕션 빌드 (dist/)
 브라우저는 이 컬렉션을 읽기만 하고, 쓰기는 이 스크립트(Admin SDK)만 합니다.
 
 ```
-ccf-deadlines YAML ─┐
-                    ├─ 수집 → 파싱 → 공통 형식 변환 → 검증 ─→ 우선순위 병합 → Firestore
-seed/overrides.yml ─┘                (소스마다 동일한 순서)      (보정 파일 > ccf)
+ccf-deadlines YAML  ─┐
+seed/guidelines.yml ─┼─ 수집 → 파싱 → 공통 형식 변환 → 검증 ─→ 우선순위 병합 → Firestore
+seed/overrides.yml  ─┘                (소스마다 동일한 순서)      (보정 파일 > 규정 > ccf)
 ```
+
+- `seed/guidelines.yml`: 학회별 투고 규정(페이지 제한, 심사 단계, 유의 사항). 공개 데이터가 없어 각 학회 공식 CFP를 직접 확인해 출처 URL과 확인 날짜를 함께 기록합니다. 공식 출처로 확인하지 못한 학회(IROS)는 넣지 않습니다.
 
 ```bash
 npm run sync:dry   # 미리보기: out/conferences.json 생성 (Firebase 불필요)
@@ -70,3 +72,4 @@ tests/unit/   단위 테스트
 | 프로젝트 초기 뼈대 | [create-vite](https://github.com/vitejs/vite/tree/main/packages/create-vite) `react-ts` 템플릿 | MIT | 생성 후 데모 코드 제거 |
 | 학회 마감 데이터 | [ccfddl/ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) | MIT | 1순위 데이터 소스. 동기화 스크립트가 받아 변환 (테스트에 형식 일부 인용) |
 | 학회 보조 정보 | [huggingface/ai-deadlines](https://github.com/huggingface/ai-deadlines) | MIT | 장소·회의 기간 보조 (예정) |
+| 투고 규정 | 각 학회 공식 Call for Papers / Author Guidelines (`seed/guidelines.yml` 의 `source`) | — | 사실 정보를 요약해 기록, 항목마다 출처 링크 표시 |

@@ -1,14 +1,9 @@
-import {
-  DEADLINE_TYPE_LABELS,
-  RESEARCH_FIELD_LABELS,
-  nextPaperDeadline,
-  paperDeadline,
-  type Conference,
-} from '../../domain/conference'
+import { RESEARCH_FIELD_LABELS, nextPaperDeadline, paperDeadline, type Conference } from '../../domain/conference'
 import type { TimeDisplayStrategy } from '../../domain/conferenceList'
 import type { Bookmark } from '../../domain/bookmark'
 import { isDeadlinePassed } from '../../domain/deadline'
 import { BookmarkButton, BookmarkMemo } from './BookmarkControls'
+import { ConferenceMore } from './ConferenceMore'
 import { DdayBadge } from './DdayBadge'
 
 interface Props {
@@ -34,7 +29,6 @@ export function ConferenceCard({
 }: Props) {
   const main = nextPaperDeadline(c, now) ?? paperDeadline(c)
   const passed = main?.at ? isDeadlinePassed(main.at, now) : false
-  const others = c.deadlines.filter((d) => d !== main && d.at)
 
   return (
     <article className={`rounded-xl border bg-white p-4 shadow-sm ${passed ? 'border-slate-200 opacity-70' : 'border-slate-200'}`}>
@@ -76,22 +70,7 @@ export function ConferenceCard({
 
       {bookmark && <BookmarkMemo key={bookmark.memo} bookmark={bookmark} pending={bookmarkPending} onSave={onSaveMemo} />}
 
-      {others.length > 0 && (
-        <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-slate-500">
-            {others.length} more {others.length === 1 ? 'date' : 'dates'}
-          </summary>
-          <ul className="mt-1 space-y-0.5 pl-1">
-            {others.map((d, i) => (
-              <li key={i} className="tabular-nums text-slate-600">
-                {DEADLINE_TYPE_LABELS[d.type]}
-                {d.round ? ` (Round ${d.round})` : ''}: {display.format(d.at!)}
-                {d.estimated && ' (est.)'}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <ConferenceMore conference={c} shown={main} display={display} />
 
       <footer className="mt-3 flex flex-wrap gap-1.5">
         {c.fields.map((f) => (
