@@ -9,6 +9,7 @@
 import { readFile } from 'node:fs/promises'
 import { parse as parseYaml } from 'yaml'
 import { CcfddlSource } from './sources/CcfddlSource.ts'
+import { GuidelineSource } from './sources/GuidelineSource.ts'
 import { OverrideSource } from './sources/OverrideSource.ts'
 import { SyncPipeline, type ConferenceWriter } from './SyncPipeline.ts'
 import type { CatalogEntry, FetchText } from './types.ts'
@@ -32,6 +33,7 @@ async function main() {
   // 앞쪽이 기본값, 뒤쪽일수록 우선순위가 높다.
   const pipeline = new SyncPipeline([
     new CcfddlSource(fetchText),
+    new GuidelineSource(() => readFile('seed/guidelines.yml', 'utf8')),
     new OverrideSource(() => readFile('seed/overrides.yml', 'utf8')),
   ])
 

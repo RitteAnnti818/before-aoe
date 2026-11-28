@@ -1,0 +1,296 @@
+# 학회별 투고 규정 (직접 조사, 2026-11-28 확인)
+#
+# - 키: 학회 문서 ID (seed/catalog.yml 의 series + 연도 두 자리). 동기화 시 같은 ID의 학회에 합쳐집니다.
+#   ccf-deadlines 에 새 회차가 생기면 ID가 바뀌므로, 동기화 경고를 보고 이 파일의 키도 갱신합니다.
+# - edition: 규정을 확인한 CFP 연도. 학회 연도보다 작으면 화면에 "From <학회> <edition> CFP" 로 표시합니다.
+# - pages[].references: included(본문 제한에 포함) | unlimited(별도·무제한) | 숫자(별도 N페이지)
+# - stages[].date/timezone: 학회 마감 목록(ccf)에 없는 단계 날짜만 적습니다.
+# - 공식 출처로 확인하지 못한 값은 적지 않습니다. (IROS: 2026·2027 공식 CFP를 찾지 못해 제외)
+
+# ───────── Vision ─────────
+cvpr27:
+  edition: 2025
+  source: https://cvpr.thecvf.com/Conferences/2025/AuthorGuidelines
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 8, references: unlimited }
+  stages:
+    - { name: Abstract registration }
+    - { name: Full paper }
+    - { name: Rebuttal, detail: 1-page PDF }
+    - { name: Final decision }
+  notes:
+    - Figures and tables count toward the 8 pages.
+    - Over-length or non-anonymized papers are rejected without review.
+
+iccv27:
+  edition: 2025
+  source: https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 8, references: unlimited }
+  stages:
+    - { name: Abstract registration }
+    - { name: Full paper }
+    - { name: Rebuttal }
+    - { name: Final decision }
+  notes:
+    - Figures and tables count toward the 8 pages.
+    - Over-length papers are not reviewed.
+
+eccv26:
+  edition: 2026
+  source: https://eccv2024.ecva.net/Conferences/2026/SubmissionPolicies
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { label: Submission, main: 14, references: unlimited }
+    - { label: Camera-ready, main: 15, references: unlimited }
+  stages:
+    - { name: Full paper }
+    - { name: Rebuttal }
+    - { name: Final decision }
+  notes:
+    - Springer LNCS format; figures and tables count toward the limit.
+
+wacv27:
+  edition: 2027
+  source: https://wacv.thecvf.com/Conferences/2027/AuthorGuides
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 8, references: unlimited }
+  stages:
+    - { name: Round 1 submission, detail: 'Decision: accept, revise, or reject' }
+    - { name: Round 2 submission, detail: New papers and revised Round 1 papers }
+  notes:
+    - Two-round review. A Round 1 "revise" paper can be resubmitted in Round 2.
+    - Figures and tables count toward the 8 pages.
+
+bmvc26:
+  edition: 2026
+  source: https://bmvc2026.bmva.org/calls/call-for-papers/
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 14, references: unlimited }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - Appendices go in the supplementary material, which is unlimited.
+
+accv26:
+  edition: 2026
+  source: https://groups.google.com/g/ibisml/c/EcacUME7IP0
+  checked: '2026-11-28'
+  pages:
+    - { main: 14, references: included }
+  stages:
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - Springer LNCS format; figures and tables count toward the 14 pages.
+    - Source is the official call re-posted to a mailing list. Whether references count was not stated.
+
+3dv27:
+  edition: 2026
+  source: https://3dvconf.github.io/2026/camera-ready-instructions
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 8, references: 4 }
+  stages:
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - Reference pages may contain only references (no figures, tables, or acknowledgments).
+
+# ───────── AI/ML ─────────
+neurips26:
+  edition: 2026
+  source: https://neurips.cc/Conferences/2026/CallForPapers
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 9, references: unlimited }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Author rebuttal }
+    - { name: Final decision }
+  notes:
+    - The 9 content pages include figures and tables. References, the checklist, and appendices don't count.
+
+icml27:
+  edition: 2026
+  source: https://icml.cc/Conferences/2026/AuthorInstructions
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { label: Submission, main: 8, references: unlimited }
+    - { label: Camera-ready, main: 9, references: unlimited }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Author response }
+    - { name: Final decision }
+  notes:
+    - Submissions over 8 pages of main body are rejected automatically.
+    - "ICML 2027: each author may appear on at most 20 submissions (reciprocal reviewing required)."
+
+iclr27:
+  edition: 2027
+  source: https://iclr.cc/Conferences/2027/AuthorGuidelines
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { label: Submission, main: 9, references: unlimited }
+    - { label: Discussion & camera-ready, main: 10, references: unlimited }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Open discussion, detail: Public discussion with reviewers on OpenReview }
+    - { name: Final decision }
+  notes:
+    - An AI use statement is required; it doesn't count toward the limit.
+    - Appendices are unlimited.
+
+aaai27:
+  edition: 2027
+  source: https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 7, references: 2 }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Phase 1 review, detail: Papers with clearly negative reviews are rejected without author feedback }
+    - { name: Phase 2 review, detail: Author feedback window Oct 19–25, 2026 }
+    - { name: Final decision }
+  notes:
+    - Pages 8–9 may contain only references.
+    - Accepted papers can buy up to 2 extra pages.
+
+ijcai27:
+  edition: 2026
+  source: https://2026.ijcai.org/ijcai-ecai-2026-call-for-papers-main-track/
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 7, references: 2 }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper, detail: About one week after the abstract }
+    - { name: Final decision }
+  notes:
+    - An optional ethics statement can go in the body or the reference pages.
+
+# ───────── Robotics ─────────
+icra27:
+  edition: 2027
+  source: https://2027.ieee-icra.org/announcements/call-for-technical-papers/
+  checked: '2026-11-28'
+  pages:
+    - { main: 8, references: included }
+  stages:
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - The 8 pages include text, figures, tables, acknowledgments, and references.
+    - Papers rejected from IROS 2026 can use the IROS-ICRA transfer category.
+    - Journal papers (T-RO, RA-L, …) can be transferred until Dec 31, 2026.
+
+rss27:
+  edition: 2027
+  source: https://roboticsconference.org/information/cfp/
+  checked: '2026-11-28'
+  pages:
+    - { label: Stage 1 (extended abstract), main: 5, references: 1 }
+    - { label: Stage 2 (final paper), main: 8, references: unlimited }
+  stages:
+    - { name: Stage 1 — Extended abstract, detail: 6 pages total, including 1 page of references }
+    - { name: Stage 2 — Final paper, detail: Only for papers that pass Stage 1, date: '2027-04-16 23:59:59', timezone: AoE }
+  notes:
+    - In Stage 1, cite only work directly related to the paper's core problem.
+    - Papers with hallucinated references are desk-rejected (checked automatically).
+
+corl26:
+  edition: 2026
+  source: https://www.corl.org/contributions/instruction-for-authors
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { label: Submission, main: 8, references: unlimited }
+    - { label: Camera-ready, main: 9, references: unlimited }
+  stages:
+    - { name: Abstract }
+    - { name: Full paper }
+    - { name: Rebuttal, detail: 1-page PDF on factual errors only }
+    - { name: Final decision }
+  notes:
+    - A Limitations section is required and counts toward the page limit.
+
+# ───────── Graphics ─────────
+siggraph27:
+  edition: 2026
+  source: https://s2026.siggraph.org/technical-papers-submissions-faq/
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 7, references: unlimited }
+  stages:
+    - { name: Submission form & conflicts }
+    - { name: Full paper }
+    - { name: Rebuttal }
+    - { name: Final decision }
+  notes:
+    - Figures-only pages don't count toward the 7 pages.
+    - Choose Journal (ACM TOG) only, or both Journal and Conference tracks.
+
+siggraph-asia27:
+  edition: 2025
+  source: https://asia.siggraph.org/2025/submissions/technical-papers/
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 7, references: unlimited }
+  stages:
+    - { name: Submission form }
+    - { name: Full paper }
+    - { name: Rebuttal }
+    - { name: Final decision }
+  notes:
+    - Figures-only pages don't count toward the 7 pages.
+    - Two tracks — Journal (ACM TOG) and Conference.
+
+eg27:
+  edition: 2027
+  source: https://srmv2.eg.org/COMFy/Conference/EG_2027/Instruction
+  checked: '2026-11-28'
+  review: double-blind
+  pages:
+    - { main: 10, references: unlimited, recommended: true }
+  stages:
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - Computer Graphics Forum (CGF) LaTeX style; images count toward the pages.
+    - Anonymity also applies to supplementary material.
+
+pg26:
+  edition: 2026
+  source: https://pacificgraphics2026.github.io/cfp.html
+  checked: '2026-11-28'
+  pages:
+    - { main: null, references: unlimited }
+  stages:
+    - { name: Full paper }
+    - { name: Final decision }
+  notes:
+    - Two tracks — Journal (Computer Graphics Forum) and Conference.
+    - The official page limit was not confirmed.
