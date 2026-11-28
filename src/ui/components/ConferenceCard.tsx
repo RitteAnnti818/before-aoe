@@ -38,16 +38,16 @@ export function ConferenceCard({ conference: c, now, display }: Props) {
 
       <dl className="mt-3 space-y-1 text-sm">
         <div className="flex gap-2">
-          <dt className="w-16 shrink-0 text-slate-500">논문 마감</dt>
+          <dt className="w-20 shrink-0 text-slate-500">Deadline</dt>
           <dd className="tabular-nums">
-            {main?.at ? display.format(main.at) : '미정'}
-            {main?.estimated && <span className="ml-1 text-amber-700">(예상 · {c.estimatedFrom} 기준)</span>}
-            {main?.round && <span className="ml-1 text-slate-500">· {main.round}차</span>}
+            {main?.at ? display.format(main.at) : 'TBD'}
+            {main?.estimated && <span className="ml-1 text-amber-700">(est. from {c.estimatedFrom})</span>}
+            {main?.round && <span className="ml-1 text-slate-500">· Round {main.round}</span>}
           </dd>
         </div>
         {(c.dates || c.location) && (
           <div className="flex gap-2">
-            <dt className="w-16 shrink-0 text-slate-500">개최</dt>
+            <dt className="w-20 shrink-0 text-slate-500">Conference</dt>
             <dd>{[c.dates, c.location].filter(Boolean).join(' · ')}</dd>
           </div>
         )}
@@ -55,13 +55,15 @@ export function ConferenceCard({ conference: c, now, display }: Props) {
 
       {others.length > 0 && (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-slate-500">다른 일정 {others.length}개</summary>
+          <summary className="cursor-pointer text-slate-500">
+            {others.length} more {others.length === 1 ? 'date' : 'dates'}
+          </summary>
           <ul className="mt-1 space-y-0.5 pl-1">
             {others.map((d, i) => (
               <li key={i} className="tabular-nums text-slate-600">
                 {DEADLINE_TYPE_LABELS[d.type]}
-                {d.round ? ` ${d.round}차` : ''}: {display.format(d.at!)}
-                {d.estimated && ' (예상)'}
+                {d.round ? ` (Round ${d.round})` : ''}: {display.format(d.at!)}
+                {d.estimated && ' (est.)'}
               </li>
             ))}
           </ul>
@@ -74,7 +76,7 @@ export function ConferenceCard({ conference: c, now, display }: Props) {
             {RESEARCH_FIELD_LABELS[f]}
           </span>
         ))}
-        <span className="ml-auto text-xs text-slate-400">원본 시간대 {c.sourceTimezone}</span>
+        <span className="ml-auto text-xs text-slate-400">Source timezone: {c.sourceTimezone}</span>
       </footer>
     </article>
   )

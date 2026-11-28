@@ -12,7 +12,7 @@ const firebaseConfig = {
 }
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-  throw new Error('Firebase 설정이 없습니다. .env.example 을 참고해 .env.local 을 만들어 주세요.')
+  throw new Error('Missing Firebase config. Copy .env.example to .env.local and fill in the values.')
 }
 
 export const firebaseApp = initializeApp(firebaseConfig)

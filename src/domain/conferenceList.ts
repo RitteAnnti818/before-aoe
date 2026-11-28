@@ -23,7 +23,7 @@ const byTitle = (a: Conference, b: Conference) => a.title.localeCompare(b.title)
  */
 export const sortByUpcomingDeadline: ConferenceSortStrategy = {
   id: 'deadline',
-  label: '마감 임박순',
+  label: 'Deadline',
   compare(a, b, now) {
     const rank = (c: Conference) => {
       const next = nextPaperDeadline(c, now)
@@ -40,7 +40,7 @@ export const sortByUpcomingDeadline: ConferenceSortStrategy = {
 
 export const sortByTitle: ConferenceSortStrategy = {
   id: 'title',
-  label: '이름순',
+  label: 'Name',
   compare: (a, b) => byTitle(a, b),
 }
 
@@ -48,7 +48,7 @@ const FIELD_ORDER: ResearchField[] = ['vision', 'ml', 'robotics', 'graphics']
 
 export const sortByField: ConferenceSortStrategy = {
   id: 'field',
-  label: '분야순',
+  label: 'Field',
   compare(a, b, now) {
     const fa = FIELD_ORDER.indexOf(a.fields[0])
     const fb = FIELD_ORDER.indexOf(b.fields[0])

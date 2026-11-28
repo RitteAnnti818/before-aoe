@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function DdayBadge({ at, estimated, now, display }: Props) {
-  if (!at) return <Badge className="bg-slate-100 text-slate-500">마감 미정</Badge>
+  if (!at) return <Badge className="bg-slate-100 text-slate-500">TBD</Badge>
 
   const label = display.dDay(at, now)
   if (isDeadlinePassed(at, now)) return <Badge className="bg-slate-100 text-slate-400">{label}</Badge>
@@ -21,7 +21,7 @@ export function DdayBadge({ at, estimated, now, display }: Props) {
   return (
     <Badge className={`${tone} ${estimated ? 'border border-dashed border-current' : ''}`}>
       {label}
-      {estimated && ' (예상)'}
+      {estimated && ' (est.)'}
     </Badge>
   )
 }

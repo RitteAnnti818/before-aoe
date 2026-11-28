@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { AuthError, validateCredentials } from '../../domain/auth'
 import { useAuth } from '../auth/useAuth'
 
@@ -22,7 +22,7 @@ export function LoginPage() {
     setFormError(null)
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault()
     setFormError(null)
     const errors = validateCredentials({ email, password, passwordConfirm, mode })
@@ -35,7 +35,7 @@ export function LoginPage() {
       else await service.signUp(email, password, displayName)
       // 성공하면 RequireGuest 가 로그인 상태 변화를 감지해 원래 화면으로 이동시킨다.
     } catch (err) {
-      setFormError(err instanceof AuthError ? err.message : '요청을 처리하지 못했습니다.')
+      setFormError(err instanceof AuthError ? err.message : 'Something went wrong. Please try again.')
       setSubmitting(false)
     }
   }
@@ -46,7 +46,7 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold tracking-tight">ConfTrack</h1>
-        <p className="mt-1 text-sm text-slate-600">학회 마감 &amp; 내 투고 계획 관리</p>
+        <p className="mt-1 text-sm text-slate-600">Conference deadlines &amp; submission planner</p>
 
         <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm" role="tablist">
           {(['signIn', 'signUp'] as const).map((m) => (
@@ -58,14 +58,14 @@ export function LoginPage() {
               onClick={() => switchMode(m)}
               className={`rounded-md py-1.5 ${mode === m ? 'bg-white font-semibold shadow-sm' : 'text-slate-600'}`}
             >
-              {m === 'signIn' ? '로그인' : '회원가입'}
+              {m === 'signIn' ? 'Sign in' : 'Sign up'}
             </button>
           ))}
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           {isSignUp && (
-            <Field label="이름 (선택)" id="displayName">
+            <Field label="Name (optional)" id="displayName">
               <input
                 id="displayName"
                 value={displayName}
@@ -75,7 +75,7 @@ export function LoginPage() {
               />
             </Field>
           )}
-          <Field label="이메일" id="email" error={fieldErrors.email}>
+          <Field label="Email" id="email" error={fieldErrors.email}>
             <input
               id="email"
               type="email"
@@ -86,7 +86,7 @@ export function LoginPage() {
               className={inputClass(!!fieldErrors.email)}
             />
           </Field>
-          <Field label="비밀번호" id="password" error={fieldErrors.password}>
+          <Field label="Password" id="password" error={fieldErrors.password}>
             <input
               id="password"
               type="password"
@@ -98,7 +98,7 @@ export function LoginPage() {
             />
           </Field>
           {isSignUp && (
-            <Field label="비밀번호 확인" id="passwordConfirm" error={fieldErrors.passwordConfirm}>
+            <Field label="Confirm password" id="passwordConfirm" error={fieldErrors.passwordConfirm}>
               <input
                 id="passwordConfirm"
                 type="password"
@@ -122,7 +122,7 @@ export function LoginPage() {
             disabled={submitting}
             className="w-full rounded-md bg-slate-900 py-2 font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
           >
-            {submitting ? '처리 중…' : isSignUp ? '가입하기' : '로그인'}
+            {submitting ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
           </button>
         </form>
       </div>

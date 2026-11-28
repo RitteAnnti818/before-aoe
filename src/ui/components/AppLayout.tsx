@@ -14,7 +14,7 @@ export function AppLayout() {
     try {
       await service.signOut()
     } catch (e) {
-      setError(e instanceof AuthError ? e.message : '로그아웃에 실패했습니다.')
+      setError(e instanceof AuthError ? e.message : 'Sign out failed. Please try again.')
       setSigningOut(false)
     }
   }
@@ -34,7 +34,7 @@ export function AppLayout() {
               disabled={signingOut}
               className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100 disabled:opacity-50"
             >
-              {signingOut ? '로그아웃 중…' : '로그아웃'}
+              {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
         </div>

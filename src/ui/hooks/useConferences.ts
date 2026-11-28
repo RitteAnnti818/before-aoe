@@ -24,8 +24,8 @@ export function useConferences() {
           status: 'error',
           message:
             code === 'permission-denied'
-              ? '학회 정보를 볼 권한이 없습니다. 다시 로그인해 주세요.'
-              : '학회 정보를 불러오지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.',
+              ? "You don't have permission to view conferences. Please sign in again."
+              : "Couldn't load conferences. Check your connection and try again.",
         })
       })
     return () => {

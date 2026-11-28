@@ -142,8 +142,8 @@ describe('calendarDaysUntil / dDayLabel: D-day', () => {
     expect(dDayLabel(rss, now, AOE_OFFSET)).toBe('D-Day')
   })
 
-  it('마감이 지나면 "마감"', () => {
-    expect(dDayLabel(rss, utc('2026-12-05T12:00:00'), KST_OFFSET)).toBe('마감')
+  it('마감이 지나면 "Closed"', () => {
+    expect(dDayLabel(rss, utc('2026-12-05T12:00:00'), KST_OFFSET)).toBe('Closed')
   })
 
   it('연도 경계: UTC로는 12/31이지만 KST로는 이미 1/1이면 KST 날짜로 센다 (ICML 2027)', () => {
