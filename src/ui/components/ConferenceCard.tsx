@@ -70,7 +70,7 @@ export function ConferenceCard({
 
       {bookmark && <BookmarkMemo key={bookmark.memo} bookmark={bookmark} pending={bookmarkPending} onSave={onSaveMemo} />}
 
-      <ConferenceMore conference={c} shown={main} display={display} />
+      <ConferenceMore conference={c} shown={main} display={display} now={now} />
 
       <footer className="mt-3 flex flex-wrap gap-1.5">
         {c.fields.map((f) => (

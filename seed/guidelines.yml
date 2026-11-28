@@ -1,11 +1,15 @@
-# 학회별 투고 규정 (직접 조사, 2026-11-28 확인)
+# 학회별 투고 규정과 공식 일정표 (직접 조사, 2026-11-28 확인)
 #
 # - 키: 학회 문서 ID (seed/catalog.yml 의 series + 연도 두 자리). 동기화 시 같은 ID의 학회에 합쳐집니다.
 #   ccf-deadlines 에 새 회차가 생기면 ID가 바뀌므로, 동기화 경고를 보고 이 파일의 키도 갱신합니다.
-# - edition: 규정을 확인한 CFP 연도. 학회 연도보다 작으면 화면에 "From <학회> <edition> CFP" 로 표시합니다.
+# - edition: 페이지 제한 등 규정을 확인한 CFP 연도. 학회 연도보다 작으면 화면에 이전 회차 규정이라고 표시합니다.
 # - pages[].references: included(본문 제한에 포함) | unlimited(별도·무제한) | 숫자(별도 N페이지)
-# - stages[].date/timezone: 학회 마감 목록(ccf)에 없는 단계 날짜만 적습니다.
-# - 공식 출처로 확인하지 못한 값은 적지 않습니다. (IROS: 2026·2027 공식 CFP를 찾지 못해 제외)
+# - timeline: 공식 "Important Dates" 표를 행 단위로 그대로 옮깁니다.
+#   - event 는 학회가 쓰는 이름 그대로 (예: "Decision Stage 1", "Round 2 Paper Submissions")
+#   - time 은 페이지에 시각이 적힌 행(또는 "All deadlines are 23:59 AoE"처럼 페이지가 명시한 경우)에만 적습니다.
+#   - 날짜가 확정되지 않은 행은 dateText 에 원문을 그대로 적습니다.
+#   - 워크숍·튜토리얼·데모·등록·리뷰어 전용 행은 제외합니다.
+# - 공식 출처로 확인하지 못한 값은 적지 않습니다.
 
 # ───────── Vision ─────────
 cvpr27:
@@ -15,14 +19,19 @@ cvpr27:
   review: double-blind
   pages:
     - { main: 8, references: unlimited }
-  stages:
-    - { name: Abstract registration }
-    - { name: Full paper }
-    - { name: Rebuttal, detail: 1-page PDF }
-    - { name: Final decision }
   notes:
     - Figures and tables count toward the 8 pages.
     - Over-length or non-anonymized papers are rejected without review.
+  timeline:
+    edition: 2027
+    source: https://cvpr.thecvf.com/Conferences/2027/Dates
+    timezone: AoE
+    entries:
+      - { date: 2026-11-10, event: Paper Registration Deadline }
+      - { date: 2026-11-16, event: Submission Deadline }
+      - { date: 2026-11-23, event: Supplementary Materials Deadline }
+      - { date: 2027-01-25, event: Reviews Released }
+      - { date: 2027-02-25, event: Final Decisions }
 
 iccv27:
   edition: 2025
@@ -31,14 +40,19 @@ iccv27:
   review: double-blind
   pages:
     - { main: 8, references: unlimited }
-  stages:
-    - { name: Abstract registration }
-    - { name: Full paper }
-    - { name: Rebuttal }
-    - { name: Final decision }
   notes:
     - Figures and tables count toward the 8 pages.
     - Over-length papers are not reviewed.
+  timeline:
+    edition: 2025
+    source: https://iccv.thecvf.com/Conferences/2025/Dates
+    timezone: UTC-10 # HST (Honolulu)
+    entries:
+      - { date: 2025-03-03, time: '23:59', event: Paper Registration Deadline }
+      - { date: 2025-03-07, time: '23:59', event: Submission and Supplementary Materials Deadline }
+      - { date: 2025-05-09, time: '23:59', event: Reviews Released to Authors }
+      - { date: 2025-05-16, time: '23:59', event: Author Rebuttals Due }
+      - { date: 2025-06-25, time: '23:59', event: Main Conference Paper Decisions }
 
 eccv26:
   edition: 2026
@@ -48,12 +62,19 @@ eccv26:
   pages:
     - { label: Submission, main: 14, references: unlimited }
     - { label: Camera-ready, main: 15, references: unlimited }
-  stages:
-    - { name: Full paper }
-    - { name: Rebuttal }
-    - { name: Final decision }
   notes:
     - Springer LNCS format; figures and tables count toward the limit.
+  timeline:
+    edition: 2026
+    source: https://eccv2024.ecva.net/Conferences/2026/Dates
+    entries:
+      - { date: 2026-02-26, time: '22:00', timezone: UTC, event: Paper registration deadline }
+      - { date: 2026-03-05, time: '22:00', timezone: UTC, event: Main Conference Submission Deadline }
+      - { date: 2026-03-12, time: '22:00', timezone: UTC, event: Supplemental materials deadline }
+      - { date: 2026-05-02, event: Reviews released to authors }
+      - { date: 2026-05-11, time: '21:00', timezone: UTC, event: Rebuttal deadline }
+      - { date: 2026-06-17, event: Final decisions }
+      - { date: 2026-06-30, timezone: AoE, event: Camera ready deadline }
 
 wacv27:
   edition: 2027
@@ -62,12 +83,25 @@ wacv27:
   review: double-blind
   pages:
     - { main: 8, references: unlimited }
-  stages:
-    - { name: Round 1 submission, detail: 'Decision: accept, revise, or reject' }
-    - { name: Round 2 submission, detail: New papers and revised Round 1 papers }
   notes:
-    - Two-round review. A Round 1 "revise" paper can be resubmitted in Round 2.
+    - Two-round review. A Round 1 paper with a "revise" decision can be resubmitted with a rebuttal.
     - Figures and tables count toward the 8 pages.
+  timeline:
+    edition: 2027
+    source: https://wacv.thecvf.com/Conferences/2027/Dates
+    timezone: AoE
+    entries:
+      - { date: 2026-06-19, event: Round 1 Paper Registration Deadline }
+      - { date: 2026-06-26, event: Round 1 Paper Submission Deadline }
+      - { date: 2026-06-28, event: Round 1 Supplementary Material }
+      - { date: 2026-08-09, event: Round 1 Reviews and Decisions To Authors }
+      - { date: 2026-08-21, event: Round 2 New Paper Registration, detail: Resubmitting Round 1 papers need to re-register }
+      - { date: 2026-08-28, event: Round 1 Rebuttal and Revision Submission }
+      - { date: 2026-08-28, event: Round 2 Paper Submissions }
+      - { date: 2026-08-30, event: Round 2 Supplemental Material }
+      - { date: 2026-10-14, event: Round 1 Final Decisions Released to Authors }
+      - { date: 2026-10-14, event: Round 2 Reviews and Final Decisions to Authors }
+      - { date: 2026-11-02, event: Camera Ready Both Rounds }
 
 bmvc26:
   edition: 2026
@@ -76,12 +110,20 @@ bmvc26:
   review: double-blind
   pages:
     - { main: 14, references: unlimited }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - Appendices go in the supplementary material, which is unlimited.
+  timeline:
+    edition: 2026
+    source: https://bmvc2026.bmva.org/dates/
+    timezone: AoE # "all deadlines 23:59 AoE"
+    entries:
+      - { date: 2026-05-22, time: '23:59', event: Abstract Submission Deadline }
+      - { date: 2026-05-29, time: '23:59', event: Paper Submission Deadline }
+      - { date: 2026-05-29, time: '23:59', event: Supplementary Material Submission Deadline }
+      - { date: 2026-07-03, event: Release of Reviews; Start of Rebuttal }
+      - { date: 2026-07-10, event: End of Rebuttal }
+      - { date: 2026-08-07, event: Author Notifications }
+      - { date: 2026-08-28, time: '23:59', event: Camera Ready Deadline for Papers }
 
 accv26:
   edition: 2026
@@ -89,12 +131,21 @@ accv26:
   checked: '2026-11-28'
   pages:
     - { main: 14, references: included }
-  stages:
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - Springer LNCS format; figures and tables count toward the 14 pages.
-    - Source is the official call re-posted to a mailing list. Whether references count was not stated.
+    - Page rules come from the official call re-posted to a mailing list. Whether references count was not stated.
+  timeline:
+    edition: 2026
+    source: https://accv2026.org/
+    timezone: UTC # "All deadlines are at 23:59 GMT"
+    entries:
+      - { date: 2026-07-03, time: '23:59', event: Paper registration deadline }
+      - { date: 2026-07-05, time: '23:59', event: Paper submission deadline }
+      - { date: 2026-07-08, time: '23:59', event: Supplementary material deadline }
+      - { date: 2026-08-26, event: Reviews are released to authors }
+      - { date: 2026-09-02, time: '23:59', event: Rebuttal deadline }
+      - { date: 2026-09-20, event: Paper decision notification }
+      - { date: 2026-10-04, time: '23:59', event: Camera-ready deadline }
 
 3dv27:
   edition: 2026
@@ -103,11 +154,17 @@ accv26:
   review: double-blind
   pages:
     - { main: 8, references: 4 }
-  stages:
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - Reference pages may contain only references (no figures, tables, or acknowledgments).
+  timeline:
+    edition: 2027
+    source: https://3dvconf.github.io/2027/dates
+    entries:
+      - { date: 2026-08-28, time: '23:59', timezone: AoE, event: Abstract Registration }
+      - { date: 2026-08-28, time: '23:59', timezone: AoE, event: Paper Submission }
+      - { date: 2026-09-02, time: '23:59', timezone: AoE, event: Supplementary Material }
+      - { date: 2026-10-27, event: Preliminary Notification, detail: Accept/reject recommendation; a rebuttal is requested only if needed }
+      - { date: 2026-12-02, event: Final Notification }
 
 # ───────── AI/ML ─────────
 neurips26:
@@ -117,13 +174,19 @@ neurips26:
   review: double-blind
   pages:
     - { main: 9, references: unlimited }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Author rebuttal }
-    - { name: Final decision }
   notes:
     - The 9 content pages include figures and tables. References, the checklist, and appendices don't count.
+  timeline:
+    edition: 2026
+    source: https://neurips.cc/Conferences/2026/Dates
+    timezone: AoE
+    entries:
+      - { date: 2026-05-04, event: Paper Abstract Submission Deadline }
+      - { date: 2026-05-06, event: Full Paper Submission Deadline }
+      - { date: 2026-07-22, event: Reviews Released to Authors }
+      - { date: 2026-07-27, end: 2026-08-03, event: Author + Reviewer + AC Discussion Period }
+      - { date: 2026-09-24, event: Paper Author Notifications }
+      - { date: 2026-11-06, event: Paper Camera Ready Deadline }
 
 icml27:
   edition: 2026
@@ -133,14 +196,18 @@ icml27:
   pages:
     - { label: Submission, main: 8, references: unlimited }
     - { label: Camera-ready, main: 9, references: unlimited }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Author response }
-    - { name: Final decision }
   notes:
     - Submissions over 8 pages of main body are rejected automatically.
     - "ICML 2027: each author may appear on at most 20 submissions (reciprocal reviewing required)."
+  timeline:
+    edition: 2027
+    source: https://icml.cc/Conferences/2027/Dates
+    timezone: AoE
+    entries:
+      - { date: 2027-01-14, event: Abstract Submission Deadline }
+      - { date: 2027-01-22, event: Full Paper Submission Deadline }
+      - { date: 2027-02-23, event: First-Stage Rejection Notification }
+      - { date: 2027-05-03, event: Author Notification (Final Decisions) }
 
 iclr27:
   edition: 2027
@@ -150,14 +217,18 @@ iclr27:
   pages:
     - { label: Submission, main: 9, references: unlimited }
     - { label: Discussion & camera-ready, main: 10, references: unlimited }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Open discussion, detail: Public discussion with reviewers on OpenReview }
-    - { name: Final decision }
   notes:
     - An AI use statement is required; it doesn't count toward the limit.
     - Appendices are unlimited.
+  timeline:
+    edition: 2027
+    source: https://iclr.cc/Conferences/2027/Dates
+    entries:
+      - { date: 2026-09-18, timezone: AoE, event: Abstract Deadline }
+      - { date: 2026-09-25, timezone: AoE, event: Paper Deadline }
+      - { date: 2026-11-05, event: Reviews Released }
+      - { date: 2026-11-05, end: 2026-11-18, event: Author-Reviewer Discussion }
+      - { date: 2026-12-16, event: Final Decisions }
 
 aaai27:
   edition: 2027
@@ -166,15 +237,21 @@ aaai27:
   review: double-blind
   pages:
     - { main: 7, references: 2 }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Phase 1 review, detail: Papers with clearly negative reviews are rejected without author feedback }
-    - { name: Phase 2 review, detail: Author feedback window Oct 19–25, 2026 }
-    - { name: Final decision }
   notes:
     - Pages 8–9 may contain only references.
-    - Accepted papers can buy up to 2 extra pages.
+    - Papers with clearly negative Phase 1 reviews are rejected without author feedback.
+  timeline:
+    edition: 2027
+    source: https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/
+    timezone: UTC-12
+    entries:
+      - { date: 2026-07-21, time: '23:59', event: Abstracts due }
+      - { date: 2026-07-28, time: '23:59', event: Full papers due }
+      - { date: 2026-07-31, time: '23:59', event: Supplementary material and code due }
+      - { date: 2026-09-24, event: Notification of Phase 1 rejections }
+      - { dateText: 'Oct 19–25, 2026 (the page also lists Oct 24–31)', event: Author feedback window }
+      - { date: 2026-11-30, event: Notification of final acceptance or rejection }
+      - { date: 2026-12-14, event: Submission of camera-ready files }
 
 ijcai27:
   edition: 2026
@@ -183,12 +260,16 @@ ijcai27:
   review: double-blind
   pages:
     - { main: 7, references: 2 }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper, detail: About one week after the abstract }
-    - { name: Final decision }
   notes:
     - An optional ethics statement can go in the body or the reference pages.
+  timeline:
+    edition: 2027
+    source: https://2027.ijcai.org/
+    timezone: AoE # "All deadlines are at 23:59 AoE"
+    entries:
+      - { date: 2027-01-04, time: '23:59', event: Abstract Submission Deadline }
+      - { date: 2027-01-11, time: '23:59', event: Full Paper Submission Deadline }
+      - { date: 2027-04-21, event: Paper Notification }
 
 # ───────── Robotics ─────────
 icra27:
@@ -197,27 +278,52 @@ icra27:
   checked: '2026-11-28'
   pages:
     - { main: 8, references: included }
-  stages:
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - The 8 pages include text, figures, tables, acknowledgments, and references.
     - Papers rejected from IROS 2026 can use the IROS-ICRA transfer category.
     - Journal papers (T-RO, RA-L, …) can be transferred until Dec 31, 2026.
+  timeline:
+    edition: 2027
+    source: https://2027.ieee-icra.org/announcements/call-for-technical-papers/
+    timezone: UTC-8 # PST
+    entries:
+      - { date: 2026-09-16, time: '23:59', event: Contributed paper submission deadline, detail: Extended (the page text also says Sep 15) }
+      - { date: 2026-09-22, time: '23:59', event: Submission of accompanying videos, detail: 'Two windows: Aug 5–Sep 9 and Sep 18–22, 2026' }
+      - { date: 2027-01-31, event: Notification of decision }
+      - { date: 2027-02-06, event: Paperplaza opens for final submission }
+
+iros27:
+  edition: 2027
+  source: https://ras.papercept.net/conferences/scripts/start.pl
+  checked: '2026-11-28'
+  notes:
+    - The IROS 2027 call for papers hasn't been published yet ("Submission links will be available soon" on PaperPlaza).
+    - Conference dates on PaperPlaza — Sep 25–30, 2027, Florence, Italy.
 
 rss27:
   edition: 2027
   source: https://roboticsconference.org/information/cfp/
   checked: '2026-11-28'
   pages:
-    - { label: Stage 1 (extended abstract), main: 5, references: 1 }
-    - { label: Stage 2 (final paper), main: 8, references: unlimited }
-  stages:
-    - { name: Stage 1 — Extended abstract, detail: 6 pages total, including 1 page of references }
-    - { name: Stage 2 — Final paper, detail: Only for papers that pass Stage 1, date: '2027-04-16 23:59:59', timezone: AoE }
+    - { label: Extended abstract, main: 5, references: 1 }
+    - { label: Final paper, main: 8, references: unlimited }
   notes:
-    - In Stage 1, cite only work directly related to the paper's core problem.
+    - Only papers invited after Decision Stage 2 submit a final paper.
+    - In the extended abstract, cite only work directly related to the paper's core problem.
     - Papers with hallucinated references are desk-rejected (checked automatically).
+  timeline:
+    edition: 2027
+    source: https://roboticsconference.org/
+    timezone: AoE
+    entries:
+      - { date: 2026-12-04, time: '23:59', event: Extended Abstract submission deadline }
+      - { date: 2027-02-05, time: '23:59', event: Decision Stage 1 (Reject or Invitation to Rebuttal) }
+      - { date: 2027-02-12, time: '23:59', event: Rebuttal submission deadline }
+      - { date: 2027-02-26, time: '23:59', event: Decision Stage 2 (Reject or Invitation to execute an Extension Charter) }
+      - { date: 2027-04-16, time: '23:59', event: Final paper submission deadline }
+      - { date: 2027-04-19, time: '23:59', event: Supplementary material submission deadline }
+      - { date: 2027-04-30, time: '23:59', event: Paper acceptance notification }
+      - { date: 2027-05-14, time: '23:59', event: Camera-ready paper submission }
 
 corl26:
   edition: 2026
@@ -227,13 +333,15 @@ corl26:
   pages:
     - { label: Submission, main: 8, references: unlimited }
     - { label: Camera-ready, main: 9, references: unlimited }
-  stages:
-    - { name: Abstract }
-    - { name: Full paper }
-    - { name: Rebuttal, detail: 1-page PDF on factual errors only }
-    - { name: Final decision }
   notes:
     - A Limitations section is required and counts toward the page limit.
+    - Rebuttal is a 1-page PDF addressing factual errors only.
+  timeline:
+    edition: 2026
+    source: https://2026.corl.org/contributions/instruction-for-authors
+    entries:
+      - { date: 2026-05-28, event: Paper submission deadline, detail: '"Thursday (5/28) EOD rather than Friday" — time zone not stated' }
+      - { date: 2026-10-12, time: '23:59', timezone: AoE, event: Camera-ready version due }
 
 # ───────── Graphics ─────────
 siggraph27:
@@ -243,14 +351,22 @@ siggraph27:
   review: double-blind
   pages:
     - { main: 7, references: unlimited }
-  stages:
-    - { name: Submission form & conflicts }
-    - { name: Full paper }
-    - { name: Rebuttal }
-    - { name: Final decision }
   notes:
     - Figures-only pages don't count toward the 7 pages.
     - Choose Journal (ACM TOG) only, or both Journal and Conference tracks.
+  timeline:
+    edition: 2027
+    source: https://s2027.siggraph.org/program/technical-papers/
+    timezone: UTC # "All deadlines are 22:00 UTC/GMT unless otherwise noted"
+    entries:
+      - { date: 2027-01-21, time: '22:00', event: Submission form deadline }
+      - { date: 2027-01-28, time: '22:00', event: Paper deadline }
+      - { date: 2027-01-29, time: '22:00', event: Upload deadline }
+      - { date: 2027-03-08, event: Reviews available for authors & rebuttal begins }
+      - { date: 2027-03-15, time: '22:00', event: Rebuttals due }
+      - { date: 2027-04-05, event: Decisions announced }
+      - { date: 2027-05-04, event: Revised paper submitted by authors for final review }
+      - { date: 2027-05-11, time: '22:00', event: Final version deadline }
 
 siggraph-asia27:
   edition: 2025
@@ -259,14 +375,22 @@ siggraph-asia27:
   review: double-blind
   pages:
     - { main: 7, references: unlimited }
-  stages:
-    - { name: Submission form }
-    - { name: Full paper }
-    - { name: Rebuttal }
-    - { name: Final decision }
   notes:
     - Figures-only pages don't count toward the 7 pages.
     - Two tracks — Journal (ACM TOG) and Conference.
+  timeline:
+    edition: 2026
+    source: https://asia.siggraph.org/2026/submissions/technical-papers/
+    timezone: AoE # "All deadlines are 23:59 AoE unless otherwise noted"
+    entries:
+      - { date: 2026-05-05, time: '23:59', event: Submission form Abstract deadline }
+      - { date: 2026-05-12, time: '23:59', event: Full Submission Paper deadline }
+      - { date: 2026-05-13, time: '23:59', event: Full Submission Upload deadline }
+      - { date: 2026-06-29, event: Reviews Available for Authors & Rebuttal Begins }
+      - { date: 2026-07-03, time: '23:59', event: Rebuttals Due }
+      - { date: 2026-07-19, event: Decisions announced }
+      - { date: 2026-08-28, event: Revised paper submitted by authors for final review }
+      - { date: 2026-09-03, time: '23:59', event: Final Version Deadline }
 
 eg27:
   edition: 2027
@@ -275,12 +399,22 @@ eg27:
   review: double-blind
   pages:
     - { main: 10, references: unlimited, recommended: true }
-  stages:
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - Computer Graphics Forum (CGF) LaTeX style; images count toward the pages.
     - Anonymity also applies to supplementary material.
+  timeline:
+    edition: 2027
+    source: https://eg2027.isti.cnr.it/call-for-papers/
+    timezone: AoE # "All following deadlines are at 23:59 AoE, unless otherwise specified"
+    entries:
+      - { date: 2026-09-25, time: '23:59', event: Abstract and submission form deadline }
+      - { date: 2026-10-02, time: '00:59', event: Full paper deadline, detail: Extended from Oct 1, 23:59 AoE }
+      - { date: 2026-11-23, event: Reviews released }
+      - { date: 2026-11-30, time: '23:59', event: Rebuttal due }
+      - { date: 2026-12-18, event: Notification for conditional acceptance or rejection }
+      - { date: 2027-01-26, time: '23:59', event: Revised version due }
+      - { date: 2027-02-09, event: Final notification }
+      - { date: 2027-02-23, time: '23:59', event: Camera-ready version due }
 
 pg26:
   edition: 2026
@@ -288,9 +422,18 @@ pg26:
   checked: '2026-11-28'
   pages:
     - { main: null, references: unlimited }
-  stages:
-    - { name: Full paper }
-    - { name: Final decision }
   notes:
     - Two tracks — Journal (Computer Graphics Forum) and Conference.
     - The official page limit was not confirmed.
+  timeline:
+    edition: 2026
+    source: https://pacificgraphics2026.github.io/cfp.html
+    timezone: AoE
+    entries:
+      - { date: 2026-06-01, event: Abstract due }
+      - { date: 2026-06-08, event: Paper submission }
+      - { dateText: 'Jul 17–21 or Jul 21–25, 2026 (the page lists both)', event: Rebuttal period }
+      - { dateText: 'Jul 31 or Aug 4, 2026 (the page lists both)', event: Decision notification }
+      - { dateText: 'Aug 18 or Aug 21, 2026 (the page lists both)', event: Final revision }
+      - { dateText: 'Aug 21 or Aug 25, 2026 (the page lists both)', event: Final acceptance notification }
+      - { date: 2026-08-31, event: Camera-ready submission }

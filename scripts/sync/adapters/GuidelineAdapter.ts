@@ -1,5 +1,11 @@
-import { parseDeadline } from '../../../src/domain/deadline.ts'
-import type { PageLimit, ReferencesRule, ReviewStage, SubmissionGuideline } from '../../../src/domain/guideline.ts'
+import { parseDeadline, parseTimezone } from '../../../src/domain/deadline.ts'
+import type {
+  OfficialTimeline,
+  PageLimit,
+  ReferencesRule,
+  SubmissionGuideline,
+  TimelineEntry,
+} from '../../../src/domain/guideline.ts'
 import type { ConferencePatch } from '../types.ts'
 
 /** seed/guidelines.yml 항목 하나 (사람이 쓰는 형식) */
@@ -9,25 +15,41 @@ export interface GuidelineEntry {
   checked: string
   review?: string
   pages?: Array<{ label?: string; main: number | null; references: string | number; recommended?: boolean }>
-  stages?: Array<{ name: string; detail?: string; date?: string; timezone?: string }>
   notes?: string[]
+  timeline?: {
+    edition: number
+    source: string
+    /** 행에 timezone 이 없을 때 쓰는 기본 시간대 (페이지에 "All deadlines are AoE" 등으로 적힌 값) */
+    timezone?: string
+    entries: Array<{
+      event: string
+      date?: string
+      end?: string
+      time?: string
+      timezone?: string
+      dateText?: string
+      detail?: string
+    }>
+  }
 }
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const TIME = /^\d{2}:\d{2}$/
 
 /**
  * Adapter: 규정 파일 형식 → ConferencePatch.guideline.
- * - 단계 날짜 "로컬 시각 + 시간대" → UTC Date
- * - 잘못된 값(페이지 수, 참고문헌 규칙, 심사 방식, 출처 URL)은 예외로 거절
+ * - 일정표 행: "날짜 + 시각 + 시간대" → UTC Date (시각이 있는 행만)
+ * - 잘못된 값(페이지 수, 참고문헌 규칙, 심사 방식, 날짜·시각 형식, 출처 URL)은 예외로 거절
  */
 export class GuidelineAdapter {
   adapt(id: string, e: GuidelineEntry): ConferencePatch {
-    if (!Number.isInteger(e.edition) || e.edition < 2000) throw new Error('edition 이 올바르지 않음')
-    if (!/^https?:\/\//.test(e.source ?? '')) throw new Error('source URL 이 필요함')
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.checked))) throw new Error('checked 는 YYYY-MM-DD')
+    checkEdition(e.edition)
+    checkUrl(e.source)
+    if (!DATE.test(String(e.checked))) throw new Error('checked 는 YYYY-MM-DD')
 
     const guideline: SubmissionGuideline = {
       edition: e.edition,
       pages: (e.pages ?? []).map(toPageLimit),
-      stages: (e.stages ?? []).map(toStage),
       notes: e.notes ?? [],
       source: e.source,
       checked: String(e.checked),
@@ -36,8 +58,20 @@ export class GuidelineAdapter {
       if (e.review !== 'double-blind' && e.review !== 'single-blind') throw new Error(`알 수 없는 심사 방식 "${e.review}"`)
       guideline.review = e.review
     }
+    if (e.timeline) guideline.timeline = toTimeline(e.timeline)
+    if (!guideline.pages.length && !guideline.timeline && !guideline.notes.length) {
+      throw new Error('페이지 규정·일정·메모 중 하나는 있어야 함')
+    }
     return { id, sources: ['guidelines'], guideline }
   }
+}
+
+function checkEdition(v: number) {
+  if (!Number.isInteger(v) || v < 2000) throw new Error('edition 이 올바르지 않음')
+}
+
+function checkUrl(v: string) {
+  if (!/^https?:\/\//.test(v ?? '')) throw new Error('source URL 이 필요함')
 }
 
 function toPageLimit(p: NonNullable<GuidelineEntry['pages']>[number]): PageLimit {
@@ -53,13 +87,41 @@ function toPageLimit(p: NonNullable<GuidelineEntry['pages']>[number]): PageLimit
   return limit
 }
 
-function toStage(s: NonNullable<GuidelineEntry['stages']>[number]): ReviewStage {
-  if (!s.name) throw new Error('단계 이름이 없음')
-  const stage: ReviewStage = { name: s.name }
-  if (s.detail) stage.detail = s.detail
-  if (s.date) {
-    if (!s.timezone) throw new Error(`${s.name}: date 에는 timezone 이 필요함`)
-    stage.at = parseDeadline(s.date, s.timezone)
-  }
-  return stage
+function toTimeline(t: NonNullable<GuidelineEntry['timeline']>): OfficialTimeline {
+  checkEdition(t.edition)
+  checkUrl(t.source)
+  if (t.timezone) parseTimezone(t.timezone) // 형식 확인
+  if (!t.entries?.length) throw new Error('timeline.entries 가 비어 있음')
+
+  const entries = t.entries.map((r): TimelineEntry => {
+    if (!r.event) throw new Error('일정 행에 event 가 없음')
+    const entry: TimelineEntry = { event: r.event }
+    if (r.detail) entry.detail = r.detail
+
+    if (r.dateText) {
+      if (r.date) throw new Error(`${r.event}: date 와 dateText 는 함께 쓸 수 없음`)
+      entry.dateText = r.dateText
+      return entry
+    }
+    const date = String(r.date ?? '')
+    if (!DATE.test(date)) throw new Error(`${r.event}: date 는 YYYY-MM-DD`)
+    entry.date = date
+    if (r.end) {
+      if (!DATE.test(String(r.end)) || String(r.end) < date) throw new Error(`${r.event}: end 날짜 오류`)
+      entry.endDate = String(r.end)
+    }
+
+    const tz = r.timezone ?? t.timezone
+    if (tz) {
+      parseTimezone(tz)
+      entry.timezone = tz
+    }
+    if (r.time) {
+      if (!TIME.test(String(r.time))) throw new Error(`${r.event}: time 은 HH:MM`)
+      if (!tz) throw new Error(`${r.event}: time 에는 timezone 이 필요함`)
+      entry.at = parseDeadline(`${date} ${r.time}`, tz)
+    }
+    return entry
+  })
+  return { edition: t.edition, source: t.source, entries }
 }

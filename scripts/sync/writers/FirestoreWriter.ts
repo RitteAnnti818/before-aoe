@@ -24,7 +24,12 @@ export class FirestoreWriter implements ConferenceWriter {
         guideline: c.guideline
           ? {
               ...c.guideline,
-              stages: c.guideline.stages.map((s) => (s.at ? { ...s, at: Timestamp.fromDate(s.at) } : s)),
+              timeline: c.guideline.timeline
+                ? {
+                    ...c.guideline.timeline,
+                    entries: c.guideline.timeline.entries.map((e) => (e.at ? { ...e, at: Timestamp.fromDate(e.at) } : e)),
+                  }
+                : undefined,
             }
           : FieldValue.delete(),
         active: true,

@@ -1,11 +1,13 @@
 import { collection, getDocs, query, where, type Firestore, type Timestamp } from 'firebase/firestore'
 import type { Conference, ConferenceDeadline } from '../../domain/conference'
-import type { ReviewStage, SubmissionGuideline } from '../../domain/guideline'
+import type { OfficialTimeline, SubmissionGuideline, TimelineEntry } from '../../domain/guideline'
 import type { ConferenceRepository } from '../ConferenceRepository'
 
 type StoredDeadline = Omit<ConferenceDeadline, 'at'> & { at: Timestamp | null }
-type StoredStage = Omit<ReviewStage, 'at'> & { at?: Timestamp | null }
-type StoredGuideline = Omit<SubmissionGuideline, 'stages'> & { stages: StoredStage[] }
+type StoredEntry = Omit<TimelineEntry, 'at'> & { at?: Timestamp }
+type StoredGuideline = Omit<SubmissionGuideline, 'timeline'> & {
+  timeline?: Omit<OfficialTimeline, 'entries'> & { entries: StoredEntry[] }
+}
 type StoredConference = Omit<Conference, 'deadlines' | 'id' | 'guideline'> & {
   deadlines: StoredDeadline[]
   guideline?: StoredGuideline
@@ -40,12 +42,20 @@ export function toConference(id: string, data: StoredConference): Conference {
     sources: data.sources ?? [],
     estimatedFrom: data.estimatedFrom,
     deadlines: (data.deadlines ?? []).map((d) => ({ ...d, at: d.at ? d.at.toDate() : null })),
-    guideline: data.guideline
+    guideline: data.guideline ? toGuideline(data.guideline) : undefined,
+  }
+}
+
+function toGuideline(g: StoredGuideline): SubmissionGuideline {
+  const { timeline, ...rest } = g
+  return {
+    ...rest,
+    pages: g.pages ?? [],
+    notes: g.notes ?? [],
+    timeline: timeline
       ? {
-          ...data.guideline,
-          stages: (data.guideline.stages ?? []).map((s) => ({ ...s, at: s.at ? s.at.toDate() : undefined })),
-          notes: data.guideline.notes ?? [],
-          pages: data.guideline.pages ?? [],
+          ...timeline,
+          entries: (timeline.entries ?? []).map(({ at, ...e }) => (at ? { ...e, at: at.toDate() } : e)),
         }
       : undefined,
   }
