@@ -115,14 +115,6 @@ export function ConferenceListPage() {
           Couldn't load your bookmarks. Refresh the page to try again.
         </p>
       )}
-      {bookmarks.error && (
-        <div role="alert" className="mt-4 flex items-center justify-between rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">
-          {bookmarks.error}
-          <button type="button" onClick={bookmarks.dismissError} aria-label="Dismiss" className="px-2">
-            ✕
-          </button>
-        </div>
-      )}
 
       <section className="mt-4" aria-live="polite">
         {state.status === 'loading' && <p className="py-10 text-center text-slate-500">Loading conferences…</p>}
@@ -163,8 +155,8 @@ export function ConferenceListPage() {
                     bookmark={bookmarks.items.get(c.id)}
                     bookmarkPending={bookmarks.pending.has(c.id)}
                     bookmarksReady={bookmarks.load.status === 'ready'}
-                    onToggleBookmark={() => bookmarks.toggle(c.id)}
-                    onSaveMemo={(memo) => bookmarks.saveMemo(c.id, memo)}
+                    onToggleBookmark={() => bookmarks.toggle(c.id, `${c.title} ${c.year}`)}
+                    onSaveMemo={(memo) => bookmarks.saveMemo(c.id, memo, `${c.title} ${c.year}`)}
                   />
                 ))}
               </div>

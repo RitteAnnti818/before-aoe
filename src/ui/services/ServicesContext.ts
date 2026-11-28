@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { BookmarkRepository } from '../../data/BookmarkRepository'
 import type { ConferenceRepository } from '../../data/ConferenceRepository'
+import type { BookmarkService } from '../../services/bookmarks/BookmarkService'
+import type { AppEventBus } from '../../services/events'
 
-/** 화면이 사용하는 데이터 접근 객체 묶음. 구현체는 main.tsx 에서 주입한다(테스트 때 교체 가능). */
+/** 화면이 사용하는 서비스 묶음. 구현체는 main.tsx 에서 조립해 주입한다(테스트 때 교체 가능). */
 export interface AppServices {
   conferences: ConferenceRepository
-  bookmarks: BookmarkRepository
+  bookmarks: BookmarkService
+  events: AppEventBus
 }
 
 export const ServicesContext = createContext<AppServices | null>(null)
