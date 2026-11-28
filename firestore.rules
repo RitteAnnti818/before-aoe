@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// ConfTrack Firestore 보안 규칙
+// - 기본은 모두 거절. 아래에서 명시적으로 허용한 경로만 접근 가능.
+// - 화면에서 버튼을 숨기는 것과 별개로, 허용되지 않은 요청은 저장 단계에서 거절된다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // 학회 마감 정보: 로그인한 사용자는 읽기만 가능.
+    // 쓰기는 동기화 스크립트(Admin SDK)만 하며, Admin SDK는 규칙을 거치지 않는다.
+    match /conferences/{confId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // 사용자 프로필과 즐겨찾기: 본인만 읽기·쓰기
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /bookmarks/{confId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['memo', 'createdAt'])
+          && (!('memo' in request.resource.data) || (request.resource.data.memo is string && request.resource.data.memo.size() <= 200));
+      }
+    }
+  }
+}
