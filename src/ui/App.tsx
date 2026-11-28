@@ -22,7 +22,10 @@ const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
-])
+], {
+  // 하위 경로 배포(GitHub Pages: /before-aoe/)에서도 라우트가 맞도록 빌드 기본 경로를 따른다.
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})
 
 interface Props {
   authService: AuthService
