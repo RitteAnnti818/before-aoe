@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { FirestoreBookmarkRepository } from './data/firestore/FirestoreBookmarkRepository'
 import { FirestoreConferenceRepository } from './data/firestore/FirestoreConferenceRepository'
 import { FirebaseAuthAdapter } from './infra/auth/FirebaseAuthAdapter'
 import { db, firebaseAuth } from './infra/firebase'
@@ -10,6 +11,7 @@ import App from './ui/App.tsx'
 const authService = new FirebaseAuthAdapter(firebaseAuth)
 const services = {
   conferences: new FirestoreConferenceRepository(db),
+  bookmarks: new FirestoreBookmarkRepository(db),
 }
 
 createRoot(document.getElementById('root')!).render(
