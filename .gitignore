@@ -37,3 +37,4 @@ ui-debug.log*
 
 # Sync preview output
 out/
+*firebase-adminsdk*.json
