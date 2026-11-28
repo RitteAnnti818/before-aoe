@@ -1,0 +1,33 @@
+# ConfTrack이 다루는 학회 20개.
+# - series: 앱 내부 학회 ID (문서 ID = series + 연도 두 자리, 예: cvpr27)
+# - title: 화면에 표시할 짧은 이름
+# - ccfddl: ccf-deadlines 저장소의 conference/<경로>.yml
+# - fields: 분야 필터용 (vision | ml | robotics | graphics)
+
+# Vision
+- { series: cvpr, title: CVPR, ccfddl: AI/cvpr, fields: [vision] }
+- { series: iccv, title: ICCV, ccfddl: AI/iccv, fields: [vision] }
+- { series: eccv, title: ECCV, ccfddl: AI/eccv, fields: [vision] }
+- { series: wacv, title: WACV, ccfddl: AI/wacv, fields: [vision] }
+- { series: bmvc, title: BMVC, ccfddl: AI/bmvc, fields: [vision] }
+- { series: accv, title: ACCV, ccfddl: AI/accv, fields: [vision] }
+- { series: 3dv, title: 3DV, ccfddl: CG/3dv, fields: [vision, graphics] }
+
+# AI/ML
+- { series: neurips, title: NeurIPS, ccfddl: AI/nips, fields: [ml] }
+- { series: icml, title: ICML, ccfddl: AI/icml, fields: [ml] }
+- { series: iclr, title: ICLR, ccfddl: AI/iclr, fields: [ml] }
+- { series: aaai, title: AAAI, ccfddl: AI/aaai, fields: [ml] }
+- { series: ijcai, title: IJCAI, ccfddl: AI/ijcai, fields: [ml] }
+
+# Robotics
+- { series: icra, title: ICRA, ccfddl: AI/icra, fields: [robotics] }
+- { series: iros, title: IROS, ccfddl: AI/iros, fields: [robotics] }
+- { series: rss, title: RSS, ccfddl: AI/rss, fields: [robotics] }
+- { series: corl, title: CoRL, ccfddl: AI/corl, fields: [robotics, ml] }
+
+# Graphics
+- { series: siggraph, title: SIGGRAPH, ccfddl: CG/sig, fields: [graphics] }
+- { series: siggraph-asia, title: SIGGRAPH Asia, ccfddl: CG/siga, fields: [graphics] }
+- { series: eg, title: Eurographics, ccfddl: CG/eg, fields: [graphics] }
+- { series: pg, title: Pacific Graphics, ccfddl: CG/pg, fields: [graphics] }

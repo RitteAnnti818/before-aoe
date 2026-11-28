@@ -1,0 +1,12 @@
+# 수동 보정 파일 (우선순위 최상위).
+# 공개 데이터 소스의 값이 공식 사이트와 다를 때, 공식 사이트에서 확인한 값으로 덮어씁니다.
+# 키는 학회 문서 ID(예: icra27)이고, 적은 항목만 덮어씁니다. deadlines를 적으면 마감 목록 전체를 교체합니다.
+#
+# 예시)
+# icra27:
+#   deadlines:
+#     - { type: paper, date: '2026-09-15 23:59:59', timezone: UTC-8 }
+#   location: Seoul, Republic of Korea
+#   checked: '2026-11-28 https://2027.ieee-icra.org/'   # 확인 날짜와 근거 (기록용)
+
+{}
