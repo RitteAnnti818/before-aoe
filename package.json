@@ -13,7 +13,7 @@
     "typecheck": "tsc -b",
     "sync": "node scripts/sync/run.ts",
     "sync:dry": "node scripts/sync/run.ts --dry-run",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-conftrack \" vitest run --config vitest.rules.config.ts\\"
+    "test:rules": "firebase emulators:exec --only firestore --project demo-conftrack \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "firebase": "^13.4.0",
