@@ -19,14 +19,14 @@ const DAY_MS = 24 * 60 * MINUTE_MS
 
 export class InvalidTimezoneError extends Error {
   constructor(input: string) {
-    super(`알 수 없는 시간대 표기입니다: "${input}"`)
+    super(`Unknown timezone: "${input}"`)
     this.name = 'InvalidTimezoneError'
   }
 }
 
 export class InvalidDateTimeError extends Error {
   constructor(input: string) {
-    super(`잘못된 날짜·시간 형식입니다: "${input}"`)
+    super(`Invalid date/time: "${input}"`)
     this.name = 'InvalidDateTimeError'
   }
 }
@@ -147,9 +147,9 @@ export function calendarDaysUntil(deadline: Date, now: Date, offset: UtcOffsetMi
   return localDay(deadline) - localDay(now)
 }
 
-/** D-day 표시 문자열: "D-7", "D-Day", 마감이 지났으면 "마감". */
+/** D-day 표시 문자열: "D-7", "D-Day", 마감이 지났으면 "Closed". */
 export function dDayLabel(deadline: Date, now: Date, offset: UtcOffsetMinutes): string {
-  if (isDeadlinePassed(deadline, now)) return '마감'
+  if (isDeadlinePassed(deadline, now)) return 'Closed'
   const days = calendarDaysUntil(deadline, now, offset)
   return days === 0 ? 'D-Day' : `D-${days}`
 }

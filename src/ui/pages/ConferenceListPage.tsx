@@ -34,12 +34,12 @@ export function ConferenceListPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
-      <h1 className="text-2xl font-bold tracking-tight">학회 마감</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Conference Deadlines</h1>
 
-      <section className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-white p-4" aria-label="필터와 정렬">
+      <section className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-white p-4" aria-label="Filters and sorting">
         <input
           type="search"
-          placeholder="학회 이름·장소 검색"
+          placeholder="Search by name or location"
           value={filter.query}
           onChange={(e) => setFilter((p) => ({ ...p, query: e.target.value }))}
           className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-slate-200"
@@ -65,12 +65,12 @@ export function ConferenceListPage() {
               checked={filter.openOnly}
               onChange={(e) => setFilter((p) => ({ ...p, openOnly: e.target.checked }))}
             />
-            마감 남은 학회만
+            Open deadlines only
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <label className="flex items-center gap-1.5">
-            정렬
+            Sort by
             <select value={sortId} onChange={(e) => setSortId(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1">
               {SORT_STRATEGIES.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -79,7 +79,7 @@ export function ConferenceListPage() {
               ))}
             </select>
           </label>
-          <div className="flex overflow-hidden rounded-md border border-slate-300" role="group" aria-label="표시 시간대">
+          <div className="flex overflow-hidden rounded-md border border-slate-300" role="group" aria-label="Display timezone">
             {TIME_DISPLAYS.map((d) => (
               <button
                 key={d.id}
@@ -96,31 +96,31 @@ export function ConferenceListPage() {
       </section>
 
       <section className="mt-4" aria-live="polite">
-        {state.status === 'loading' && <p className="py-10 text-center text-slate-500">학회 정보를 불러오는 중…</p>}
+        {state.status === 'loading' && <p className="py-10 text-center text-slate-500">Loading conferences…</p>}
 
         {state.status === 'error' && (
           <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
             <p>{state.message}</p>
             <button type="button" onClick={retry} className="mt-3 rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm hover:bg-red-100">
-              다시 시도
+              Try again
             </button>
           </div>
         )}
 
         {state.status === 'ready' && state.conferences.length === 0 && (
-          <p className="py-10 text-center text-slate-500">아직 등록된 학회가 없습니다. 데이터 동기화가 필요합니다.</p>
+          <p className="py-10 text-center text-slate-500">No conferences yet. Run the data sync first.</p>
         )}
 
         {state.status === 'ready' && state.conferences.length > 0 && (
           <>
             <p className="mb-2 text-sm text-slate-500">
-              {list.length}개 학회 · 시각은 {display.label} 기준
+              {list.length} {list.length === 1 ? 'conference' : 'conferences'} · times in {display.label}
             </p>
             {list.length === 0 ? (
               <div className="py-10 text-center text-slate-500">
-                <p>조건에 맞는 학회가 없습니다.</p>
+                <p>No conferences match your filters.</p>
                 <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="mt-2 text-sm underline">
-                  필터 초기화
+                  Clear filters
                 </button>
               </div>
             ) : (

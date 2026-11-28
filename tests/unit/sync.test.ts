@@ -173,7 +173,7 @@ describe('CcfddlAdapter: ccf-deadlines 형식 → 공통 형식 (Adapter)', () =
 
   it('알 수 없는 시간대면 예외를 던진다', async () => {
     const series = await parse(BAD_TZ_YAML)
-    expect(() => adapter.adapt(series, entry('bad', 'AI/bad'))).toThrow(/알 수 없는 시간대/)
+    expect(() => adapter.adapt(series, entry('bad', 'AI/bad'))).toThrow(/Unknown timezone/)
   })
 })
 

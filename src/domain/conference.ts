@@ -18,10 +18,10 @@ export const DEADLINE_TYPES = ['abstract', 'paper', 'rebuttal', 'notification'] 
 export type DeadlineType = (typeof DEADLINE_TYPES)[number]
 
 export const DEADLINE_TYPE_LABELS: Record<DeadlineType, string> = {
-  abstract: '초록 마감',
-  paper: '논문 마감',
-  rebuttal: '리버틀 마감',
-  notification: '결과 발표',
+  abstract: 'Abstract',
+  paper: 'Paper',
+  rebuttal: 'Rebuttal',
+  notification: 'Notification',
 }
 
 export interface ConferenceDeadline {

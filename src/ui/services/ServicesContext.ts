@@ -10,6 +10,6 @@ export const ServicesContext = createContext<AppServices | null>(null)
 
 export function useServices(): AppServices {
   const ctx = useContext(ServicesContext)
-  if (!ctx) throw new Error('useServices 는 ServicesContext.Provider 안에서만 사용할 수 있습니다.')
+  if (!ctx) throw new Error('useServices must be used inside <ServicesContext.Provider>.')
   return ctx
 }
