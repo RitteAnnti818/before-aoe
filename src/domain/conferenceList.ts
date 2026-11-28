@@ -86,15 +86,23 @@ export interface ConferenceFilter {
   fields: ResearchField[] // 비어 있으면 전체
   query: string
   openOnly: boolean // 마감이 남은(확정·예상) 학회만
+  bookmarkedOnly: boolean // 즐겨찾기한 학회만
 }
 
-export const EMPTY_FILTER: ConferenceFilter = { fields: [], query: '', openOnly: false }
+export const EMPTY_FILTER: ConferenceFilter = { fields: [], query: '', openOnly: false, bookmarkedOnly: false }
 
-export function matchesFilter(c: Conference, f: ConferenceFilter, now: Date): boolean {
+/** 필터 판단에 필요한, 학회 밖의 사용자 상태 */
+export interface FilterContext {
+  now: Date
+  bookmarked: ReadonlySet<string>
+}
+
+export function matchesFilter(c: Conference, f: ConferenceFilter, ctx: FilterContext): boolean {
   if (f.fields.length && !c.fields.some((x) => f.fields.includes(x))) return false
   const q = f.query.trim().toLowerCase()
   if (q && ![c.title, c.fullName, c.location ?? '', c.id].some((s) => s.toLowerCase().includes(q))) return false
-  if (f.openOnly && !nextPaperDeadline(c, now)) return false
+  if (f.openOnly && !nextPaperDeadline(c, ctx.now)) return false
+  if (f.bookmarkedOnly && !ctx.bookmarked.has(c.id)) return false
   return true
 }
 
@@ -103,7 +111,7 @@ export function buildConferenceList(
   all: Conference[],
   filter: ConferenceFilter,
   sort: ConferenceSortStrategy,
-  now: Date,
+  ctx: FilterContext,
 ): Conference[] {
-  return all.filter((c) => matchesFilter(c, filter, now)).sort((a, b) => sort.compare(a, b, now))
+  return all.filter((c) => matchesFilter(c, filter, ctx)).sort((a, b) => sort.compare(a, b, ctx.now))
 }

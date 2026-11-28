@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MEMO_MAX_LENGTH, validateMemo } from '../../src/domain/bookmark'
 import type { Conference } from '../../src/domain/conference'
 import {
   AOE_DISPLAY,
@@ -12,6 +13,7 @@ import {
 
 const utc = (iso: string) => new Date(`${iso}Z`)
 const NOW = utc('2026-11-28T03:00:00') // 2026-11-28 12:00 KST
+const CTX = { now: NOW, bookmarked: new Set<string>() }
 
 function conf(id: string, partial: Partial<Conference>): Conference {
   return {
@@ -52,7 +54,7 @@ const ids = (list: Conference[]) => list.map((c) => c.id)
 
 describe('정렬 전략 (Strategy)', () => {
   it('마감 임박순: 남은 마감(예상 포함) 가까운 순 → 미정 → 지난 마감(최근 순)', () => {
-    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByUpcomingDeadline, NOW))).toEqual([
+    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByUpcomingDeadline, CTX))).toEqual([
       'rss27', // 12/5
       'wacv27', // 2차 12/12 (1차는 지남)
       'icml27', // 1/23
@@ -64,7 +66,7 @@ describe('정렬 전략 (Strategy)', () => {
   })
 
   it('이름순', () => {
-    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByTitle, NOW))).toEqual([
+    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByTitle, CTX))).toEqual([
       'cvpr27',
       'eccv26',
       'iccv27',
@@ -76,7 +78,7 @@ describe('정렬 전략 (Strategy)', () => {
   })
 
   it('분야순: Vision → AI/ML → Robotics, 같은 분야는 마감 임박순', () => {
-    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByField, NOW))).toEqual([
+    expect(ids(buildConferenceList(ALL, EMPTY_FILTER, sortByField, CTX))).toEqual([
       'wacv27',
       'iccv27',
       'cvpr27',
@@ -89,25 +91,50 @@ describe('정렬 전략 (Strategy)', () => {
 
   it('정렬해도 원본 배열은 바뀌지 않는다', () => {
     const copy = [...ALL]
-    buildConferenceList(ALL, EMPTY_FILTER, sortByTitle, NOW)
+    buildConferenceList(ALL, EMPTY_FILTER, sortByTitle, CTX)
     expect(ALL).toEqual(copy)
   })
 })
 
 describe('필터', () => {
   it('분야 여러 개는 OR 조건', () => {
-    const list = buildConferenceList(ALL, { ...EMPTY_FILTER, fields: ['robotics', 'ml'] }, sortByTitle, NOW)
+    const list = buildConferenceList(ALL, { ...EMPTY_FILTER, fields: ['robotics', 'ml'] }, sortByTitle, CTX)
     expect(ids(list)).toEqual(['icml27', 'neurips27', 'rss27'])
   })
 
   it('검색은 이름·전체 이름·장소를 대소문자 구분 없이 찾는다', () => {
-    expect(ids(buildConferenceList(ALL, { ...EMPTY_FILTER, query: 'seoul' }, sortByTitle, NOW))).toEqual(['rss27'])
-    expect(ids(buildConferenceList(ALL, { ...EMPTY_FILTER, query: ' ICM ' }, sortByTitle, NOW))).toEqual(['icml27'])
+    expect(ids(buildConferenceList(ALL, { ...EMPTY_FILTER, query: 'seoul' }, sortByTitle, CTX))).toEqual(['rss27'])
+    expect(ids(buildConferenceList(ALL, { ...EMPTY_FILTER, query: ' ICM ' }, sortByTitle, CTX))).toEqual(['icml27'])
   })
 
   it('마감 남은 학회만: 확정·예상 마감이 남은 학회, 미정과 지난 학회는 제외', () => {
-    const list = buildConferenceList(ALL, { ...EMPTY_FILTER, openOnly: true }, sortByUpcomingDeadline, NOW)
+    const list = buildConferenceList(ALL, { ...EMPTY_FILTER, openOnly: true }, sortByUpcomingDeadline, CTX)
     expect(ids(list)).toEqual(['rss27', 'wacv27', 'icml27', 'iccv27'])
+  })
+})
+
+describe('즐겨찾기 필터', () => {
+  it('즐겨찾기한 학회만, 다른 필터와 AND 조건', () => {
+    const ctx = { now: NOW, bookmarked: new Set(['rss27', 'cvpr27', 'icml27']) }
+    expect(ids(buildConferenceList(ALL, { ...EMPTY_FILTER, bookmarkedOnly: true }, sortByTitle, ctx))).toEqual([
+      'cvpr27',
+      'icml27',
+      'rss27',
+    ])
+    const openAndBookmarked = { ...EMPTY_FILTER, bookmarkedOnly: true, openOnly: true }
+    expect(ids(buildConferenceList(ALL, openAndBookmarked, sortByUpcomingDeadline, ctx))).toEqual(['rss27', 'icml27'])
+  })
+
+  it('즐겨찾기가 없으면 빈 목록', () => {
+    expect(buildConferenceList(ALL, { ...EMPTY_FILTER, bookmarkedOnly: true }, sortByTitle, CTX)).toEqual([])
+  })
+})
+
+describe('validateMemo', () => {
+  it('200자까지 허용, 넘으면 안내', () => {
+    expect(validateMemo('')).toBeNull()
+    expect(validateMemo('a'.repeat(MEMO_MAX_LENGTH))).toBeNull()
+    expect(validateMemo('a'.repeat(MEMO_MAX_LENGTH + 1))).toMatch(/200 characters/)
   })
 })
 

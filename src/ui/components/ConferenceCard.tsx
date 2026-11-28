@@ -6,16 +6,32 @@ import {
   type Conference,
 } from '../../domain/conference'
 import type { TimeDisplayStrategy } from '../../domain/conferenceList'
+import type { Bookmark } from '../../domain/bookmark'
 import { isDeadlinePassed } from '../../domain/deadline'
+import { BookmarkButton, BookmarkMemo } from './BookmarkControls'
 import { DdayBadge } from './DdayBadge'
 
 interface Props {
   conference: Conference
   now: Date
   display: TimeDisplayStrategy
+  bookmark?: Bookmark
+  bookmarkPending: boolean
+  bookmarksReady: boolean
+  onToggleBookmark: () => void
+  onSaveMemo: (memo: string) => Promise<string | null>
 }
 
-export function ConferenceCard({ conference: c, now, display }: Props) {
+export function ConferenceCard({
+  conference: c,
+  now,
+  display,
+  bookmark,
+  bookmarkPending,
+  bookmarksReady,
+  onToggleBookmark,
+  onSaveMemo,
+}: Props) {
   const main = nextPaperDeadline(c, now) ?? paperDeadline(c)
   const passed = main?.at ? isDeadlinePassed(main.at, now) : false
   const others = c.deadlines.filter((d) => d !== main && d.at)
@@ -33,7 +49,12 @@ export function ConferenceCard({ conference: c, now, display }: Props) {
             {c.fullName}
           </p>
         </div>
-        <DdayBadge at={main?.at ?? null} estimated={main?.estimated} now={now} display={display} />
+        <div className="flex items-center gap-1">
+          <DdayBadge at={main?.at ?? null} estimated={main?.estimated} now={now} display={display} />
+          {bookmarksReady && (
+            <BookmarkButton on={!!bookmark} pending={bookmarkPending} onToggle={onToggleBookmark} title={`${c.title} ${c.year}`} />
+          )}
+        </div>
       </header>
 
       <dl className="mt-3 space-y-1 text-sm">
@@ -52,6 +73,8 @@ export function ConferenceCard({ conference: c, now, display }: Props) {
           </div>
         )}
       </dl>
+
+      {bookmark && <BookmarkMemo key={bookmark.memo} bookmark={bookmark} pending={bookmarkPending} onSave={onSaveMemo} />}
 
       {others.length > 0 && (
         <details className="mt-2 text-sm">

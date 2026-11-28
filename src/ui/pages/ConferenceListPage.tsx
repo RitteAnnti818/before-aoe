@@ -8,11 +8,13 @@ import {
   type ConferenceFilter,
 } from '../../domain/conferenceList'
 import { ConferenceCard } from '../components/ConferenceCard'
+import { useBookmarks } from '../hooks/useBookmarks'
 import { useConferences } from '../hooks/useConferences'
 import { useNow } from '../hooks/useNow'
 
 export function ConferenceListPage() {
   const { state, retry } = useConferences()
+  const bookmarks = useBookmarks()
   const now = useNow()
   const [filter, setFilter] = useState<ConferenceFilter>(EMPTY_FILTER)
   const [sortId, setSortId] = useState<string>(SORT_STRATEGIES[0].id)
@@ -21,9 +23,13 @@ export function ConferenceListPage() {
   const sort = SORT_STRATEGIES.find((s) => s.id === sortId) ?? SORT_STRATEGIES[0]
   const display = TIME_DISPLAYS.find((d) => d.id === displayId) ?? TIME_DISPLAYS[0]
 
+  const bookmarkItems = bookmarks.items
   const list = useMemo(
-    () => (state.status === 'ready' ? buildConferenceList(state.conferences, filter, sort, now) : []),
-    [state, filter, sort, now],
+    () =>
+      state.status === 'ready'
+        ? buildConferenceList(state.conferences, filter, sort, { now, bookmarked: new Set(bookmarkItems.keys()) })
+        : [],
+    [state, filter, sort, now, bookmarkItems],
   )
 
   const toggleField = (f: ResearchField) =>
@@ -67,6 +73,15 @@ export function ConferenceListPage() {
             />
             Open deadlines only
           </label>
+          <label className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={filter.bookmarkedOnly}
+              disabled={bookmarks.load.status !== 'ready'}
+              onChange={(e) => setFilter((p) => ({ ...p, bookmarkedOnly: e.target.checked }))}
+            />
+            Bookmarked only ({bookmarks.items.size})
+          </label>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <label className="flex items-center gap-1.5">
@@ -94,6 +109,20 @@ export function ConferenceListPage() {
           </div>
         </div>
       </section>
+
+      {bookmarks.load.status === 'error' && (
+        <p role="alert" className="mt-4 rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          Couldn't load your bookmarks. Refresh the page to try again.
+        </p>
+      )}
+      {bookmarks.error && (
+        <div role="alert" className="mt-4 flex items-center justify-between rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">
+          {bookmarks.error}
+          <button type="button" onClick={bookmarks.dismissError} aria-label="Dismiss" className="px-2">
+            ✕
+          </button>
+        </div>
+      )}
 
       <section className="mt-4" aria-live="polite">
         {state.status === 'loading' && <p className="py-10 text-center text-slate-500">Loading conferences…</p>}
@@ -126,7 +155,17 @@ export function ConferenceListPage() {
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
                 {list.map((c) => (
-                  <ConferenceCard key={c.id} conference={c} now={now} display={display} />
+                  <ConferenceCard
+                    key={c.id}
+                    conference={c}
+                    now={now}
+                    display={display}
+                    bookmark={bookmarks.items.get(c.id)}
+                    bookmarkPending={bookmarks.pending.has(c.id)}
+                    bookmarksReady={bookmarks.load.status === 'ready'}
+                    onToggleBookmark={() => bookmarks.toggle(c.id)}
+                    onSaveMemo={(memo) => bookmarks.saveMemo(c.id, memo)}
+                  />
                 ))}
               </div>
             )}
