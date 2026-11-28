@@ -5,6 +5,7 @@ import {
   SORT_STRATEGIES,
   TIME_DISPLAYS,
   buildConferenceList,
+  specFromFilter,
   type ConferenceFilter,
 } from '../../domain/conferenceList'
 import { ConferenceCard } from '../components/ConferenceCard'
@@ -23,6 +24,7 @@ export function ConferenceListPage() {
   const sort = SORT_STRATEGIES.find((s) => s.id === sortId) ?? SORT_STRATEGIES[0]
   const display = TIME_DISPLAYS.find((d) => d.id === displayId) ?? TIME_DISPLAYS[0]
 
+  const filterLabel = useMemo(() => specFromFilter(filter).describe(), [filter])
   const bookmarkItems = bookmarks.items
   const list = useMemo(
     () =>
@@ -115,14 +117,6 @@ export function ConferenceListPage() {
           Couldn't load your bookmarks. Refresh the page to try again.
         </p>
       )}
-      {bookmarks.error && (
-        <div role="alert" className="mt-4 flex items-center justify-between rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">
-          {bookmarks.error}
-          <button type="button" onClick={bookmarks.dismissError} aria-label="Dismiss" className="px-2">
-            ✕
-          </button>
-        </div>
-      )}
 
       <section className="mt-4" aria-live="polite">
         {state.status === 'loading' && <p className="py-10 text-center text-slate-500">Loading conferences…</p>}
@@ -143,7 +137,8 @@ export function ConferenceListPage() {
         {state.status === 'ready' && state.conferences.length > 0 && (
           <>
             <p className="mb-2 text-sm text-slate-500">
-              {list.length} {list.length === 1 ? 'conference' : 'conferences'} · times in {display.label}
+              {list.length} {list.length === 1 ? 'conference' : 'conferences'}
+              {filterLabel && ` · ${filterLabel}`} · times in {display.label}
             </p>
             {list.length === 0 ? (
               <div className="py-10 text-center text-slate-500">
@@ -163,8 +158,8 @@ export function ConferenceListPage() {
                     bookmark={bookmarks.items.get(c.id)}
                     bookmarkPending={bookmarks.pending.has(c.id)}
                     bookmarksReady={bookmarks.load.status === 'ready'}
-                    onToggleBookmark={() => bookmarks.toggle(c.id)}
-                    onSaveMemo={(memo) => bookmarks.saveMemo(c.id, memo)}
+                    onToggleBookmark={() => bookmarks.toggle(c.id, `${c.title} ${c.year}`)}
+                    onSaveMemo={(memo) => bookmarks.saveMemo(c.id, memo, `${c.title} ${c.year}`)}
                   />
                 ))}
               </div>

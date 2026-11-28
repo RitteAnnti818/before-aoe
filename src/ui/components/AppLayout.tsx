@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Outlet } from 'react-router'
 import { AuthError } from '../../domain/auth'
 import { useAuth } from '../auth/useAuth'
+import { ToastHost } from './ToastHost'
 
 export function AppLayout() {
   const { user, service } = useAuth()
@@ -45,6 +46,7 @@ export function AppLayout() {
         )}
       </header>
       <Outlet />
+      <ToastHost />
     </div>
   )
 }

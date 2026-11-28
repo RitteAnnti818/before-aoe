@@ -1,28 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
-import { validateMemo, type Bookmark } from '../../domain/bookmark'
+import type { Bookmark } from '../../domain/bookmark'
 import { useAuth } from '../auth/useAuth'
 import { useServices } from '../services/ServicesContext'
 
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready' }
 
 /**
- * 즐겨찾기 상태와 동작.
- * 서버 저장이 끝난 뒤에만 화면 상태를 바꾼다(실패를 성공처럼 보이지 않기 위해).
- * 저장 중인 학회는 pending 에 들어가 버튼이 비활성화된다.
+ * 즐겨찾기 화면 상태.
+ * - 변경은 BookmarkService(Facade)에 맡기고,
+ * - 목록 상태는 "bookmark.changed" 이벤트를 구독해 갱신한다(Observer).
+ *   그래서 Undo 처럼 이 훅을 거치지 않은 변경도 화면에 그대로 반영된다.
+ * - 이 훅에 남은 것은 화면 전용 상태(불러오기 상태, 저장 중 표시)뿐이다.
  */
 export function useBookmarks() {
   const { user } = useAuth()
-  const { bookmarks: repo } = useServices()
+  const { bookmarks: service, events } = useServices()
   const uid = user?.uid
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [items, setItems] = useState<Map<string, Bookmark>>(new Map())
   const [pending, setPending] = useState<Set<string>>(new Set())
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!uid) return
     let cancelled = false
-    repo
+    service
       .list(uid)
       .then((list) => {
         if (cancelled) return
@@ -33,18 +34,25 @@ export function useBookmarks() {
     return () => {
       cancelled = true
     }
-  }, [repo, uid])
+  }, [service, uid])
 
-  /** failMessage 가 null 이면 상단 배너 대신 호출한 쪽에서 오류를 표시한다. */
-  const run = useCallback(async (confId: string, action: () => Promise<void>, failMessage: string | null) => {
+  useEffect(
+    () =>
+      events.subscribe('bookmark.changed', ({ confId, bookmark }) =>
+        setItems((m) => {
+          const next = new Map(m)
+          if (bookmark) next.set(confId, bookmark)
+          else next.delete(confId)
+          return next
+        }),
+      ),
+    [events],
+  )
+
+  const withPending = useCallback(async <T,>(confId: string, task: () => Promise<T>): Promise<T> => {
     setPending((p) => new Set(p).add(confId))
-    setError(null)
     try {
-      await action()
-      return true
-    } catch {
-      if (failMessage) setError(failMessage)
-      return false
+      return await task()
     } finally {
       setPending((p) => {
         const next = new Set(p)
@@ -55,52 +63,19 @@ export function useBookmarks() {
   }, [])
 
   const toggle = useCallback(
-    (confId: string) => {
-      if (!uid) return Promise.resolve(false)
-      const isOn = items.has(confId)
-      return run(
-        confId,
-        async () => {
-          if (isOn) {
-            await repo.remove(uid, confId)
-            setItems((m) => {
-              const next = new Map(m)
-              next.delete(confId)
-              return next
-            })
-          } else {
-            const created = await repo.add(uid, confId)
-            setItems((m) => new Map(m).set(confId, created))
-          }
-        },
-        isOn ? "Couldn't remove the bookmark. Please try again." : "Couldn't save the bookmark. Please try again.",
-      )
-    },
-    [items, repo, run, uid],
+    (confId: string, title: string) =>
+      uid ? withPending(confId, () => service.toggle(uid, confId, title, items.get(confId))) : Promise.resolve(false),
+    [items, service, uid, withPending],
   )
 
-  /** 메모 저장. 입력 오류면 저장하지 않고 메시지를 돌려준다. */
   const saveMemo = useCallback(
-    async (confId: string, memo: string): Promise<string | null> => {
-      if (!uid) return 'Please sign in again.'
-      const trimmed = memo.trim()
-      const invalid = validateMemo(trimmed)
-      if (invalid) return invalid
-      const ok = await run(
-        confId,
-        async () => {
-          await repo.updateMemo(uid, confId, trimmed)
-          setItems((m) => {
-            const prev = m.get(confId)
-            return prev ? new Map(m).set(confId, { ...prev, memo: trimmed }) : m
-          })
-        },
-        null,
-      )
-      return ok ? null : "Couldn't save the note. Please try again."
+    (confId: string, memo: string, title: string): Promise<string | null> => {
+      const current = items.get(confId)
+      if (!uid || !current) return Promise.resolve('Please refresh the page and try again.')
+      return withPending(confId, () => service.saveMemo(uid, current, memo, title))
     },
-    [repo, run, uid],
+    [items, service, uid, withPending],
   )
 
-  return { load, items, pending, error, dismissError: () => setError(null), toggle, saveMemo }
+  return { load, items, pending, toggle, saveMemo }
 }

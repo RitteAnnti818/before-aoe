@@ -1,6 +1,7 @@
-import { RESEARCH_FIELDS, type Conference } from '../../src/domain/conference.ts'
+import type { Conference } from '../../src/domain/conference.ts'
 import type { SourceJob } from './SourceJob.ts'
 import type { ConferencePatch, SyncContext } from './types.ts'
+import { defaultValidationChain } from './validation/ValidationChain.ts'
 
 export interface ConferenceWriter {
   /** 학회 목록을 저장한다. 이번 목록에 없는 기존 학회는 삭제하지 않고 비활성화한다. */
@@ -68,16 +69,7 @@ export function mergePatch(base: ConferencePatch, over: ConferencePatch): Confer
   return result
 }
 
-/** 저장 직전 최종 검증: 화면과 서비스 규칙이 기대하는 필수 항목이 모두 있는지 */
-export function validateConference(c: ConferencePatch): string[] {
-  const errors: string[] = []
-  if (!c.title) errors.push('title 없음')
-  if (!c.series) errors.push('series 없음')
-  if (!c.year || c.year < 2000 || c.year > 2100) errors.push('year 범위 오류')
-  if (!c.fields?.length) errors.push('fields 없음')
-  else if (c.fields.some((f) => !(RESEARCH_FIELDS as readonly string[]).includes(f))) errors.push('알 수 없는 field')
-  if (!c.link || !/^https?:\/\//.test(c.link)) errors.push('link 오류')
-  if (!c.sourceTimezone) errors.push('sourceTimezone 없음')
-  if (!c.deadlines?.some((d) => d.type === 'paper')) errors.push('논문 마감 항목 없음')
-  return errors
+/** 저장 직전 최종 검증 (Chain of Responsibility: ./validation/ValidationChain.ts) */
+export function validateConference(c: ConferencePatch, chain = defaultValidationChain()): string[] {
+  return chain.handle(c)
 }

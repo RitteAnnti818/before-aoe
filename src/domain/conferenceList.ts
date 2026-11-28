@@ -3,6 +3,7 @@
  * 화면 컴포넌트는 "어떤 전략을 쓸지"만 고르고, 비교·표시 방법은 전략 객체가 가진다 (Strategy 패턴).
  */
 import { nextPaperDeadline, paperDeadline, type Conference, type ResearchField } from './conference'
+import { specFromFilter, type ConferenceFilter, type FilterContext } from './filters'
 import { AOE_OFFSET, KST_OFFSET, dDayLabel, formatInOffset, type UtcOffsetMinutes } from './deadline'
 
 // ───────────── 정렬 전략 ─────────────
@@ -80,38 +81,17 @@ export const KST_DISPLAY = timeDisplay('kst', 'KST', KST_OFFSET)
 export const AOE_DISPLAY = timeDisplay('aoe', 'AoE', AOE_OFFSET)
 export const TIME_DISPLAYS = [KST_DISPLAY, AOE_DISPLAY] as const
 
-// ───────────── 필터 ─────────────
+// ───────────── 필터 (Composite: ./filters.ts) ─────────────
 
-export interface ConferenceFilter {
-  fields: ResearchField[] // 비어 있으면 전체
-  query: string
-  openOnly: boolean // 마감이 남은(확정·예상) 학회만
-  bookmarkedOnly: boolean // 즐겨찾기한 학회만
-}
+export { EMPTY_FILTER, specFromFilter, type ConferenceFilter, type FilterContext } from './filters'
 
-export const EMPTY_FILTER: ConferenceFilter = { fields: [], query: '', openOnly: false, bookmarkedOnly: false }
-
-/** 필터 판단에 필요한, 학회 밖의 사용자 상태 */
-export interface FilterContext {
-  now: Date
-  bookmarked: ReadonlySet<string>
-}
-
-export function matchesFilter(c: Conference, f: ConferenceFilter, ctx: FilterContext): boolean {
-  if (f.fields.length && !c.fields.some((x) => f.fields.includes(x))) return false
-  const q = f.query.trim().toLowerCase()
-  if (q && ![c.title, c.fullName, c.location ?? '', c.id].some((s) => s.toLowerCase().includes(q))) return false
-  if (f.openOnly && !nextPaperDeadline(c, ctx.now)) return false
-  if (f.bookmarkedOnly && !ctx.bookmarked.has(c.id)) return false
-  return true
-}
-
-/** 필터 → 정렬 순서로 목록을 만든다. 원본 배열은 바꾸지 않는다. */
+/** 필터 조건 트리로 거른 뒤 정렬 전략으로 정렬한다. 원본 배열은 바꾸지 않는다. */
 export function buildConferenceList(
   all: Conference[],
   filter: ConferenceFilter,
   sort: ConferenceSortStrategy,
   ctx: FilterContext,
 ): Conference[] {
-  return all.filter((c) => matchesFilter(c, filter, ctx)).sort((a, b) => sort.compare(a, b, ctx.now))
+  const spec = specFromFilter(filter)
+  return all.filter((c) => spec.isSatisfiedBy(c, ctx)).sort((a, b) => sort.compare(a, b, ctx.now))
 }

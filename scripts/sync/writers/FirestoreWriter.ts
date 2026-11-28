@@ -2,6 +2,7 @@ import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
 import type { Conference } from '../../../src/domain/conference.ts'
 import type { ConferenceWriter } from '../SyncPipeline.ts'
+import { staleConferenceIds } from './staleConferences.ts'
 
 /**
  * Admin SDK 로 conferences 컬렉션에 저장한다. (보안 규칙을 우회하므로 이 스크립트에서만 사용)
@@ -11,7 +12,6 @@ export class FirestoreWriter implements ConferenceWriter {
   async write(conferences: Conference[]) {
     const db = getFirestore(this.app())
     const col = db.collection('conferences')
-    const ids = new Set(conferences.map((c) => c.id))
 
     const batch = db.batch()
     for (const c of conferences) {
@@ -21,6 +21,8 @@ export class FirestoreWriter implements ConferenceWriter {
           ...d,
           at: d.at ? Timestamp.fromDate(d.at) : null,
         })),
+        // set() 은 문서 전체를 덮어쓰므로, 규정이 없으면 필드를 생략하는 것만으로 이전 값이 지워진다.
+        // (FieldValue.delete() 는 merge 없는 set() 에서 쓸 수 없어 오류가 난다)
         guideline: c.guideline
           ? {
               ...c.guideline,
@@ -31,15 +33,15 @@ export class FirestoreWriter implements ConferenceWriter {
                   }
                 : undefined,
             }
-          : FieldValue.delete(),
+          : undefined,
         active: true,
         syncedAt: FieldValue.serverTimestamp(),
       })
     }
 
-    // 이번 목록에 없는 예전 회차(예: cvpr26)는 투고 계획이 참조할 수 있으므로 지우지 않고 비활성화한다.
-    const stale = (await col.where('active', '==', true).get()).docs.filter((d) => !ids.has(d.id))
-    for (const doc of stale) batch.update(doc.ref, { active: false })
+    const active = (await col.where('active', '==', true).get()).docs.map((d) => ({ id: d.id, series: d.get('series') }))
+    const stale = staleConferenceIds(active, conferences)
+    for (const id of stale) batch.update(col.doc(id), { active: false })
 
     await batch.commit()
     return { written: conferences.length, deactivated: stale.length }
