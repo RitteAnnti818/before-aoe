@@ -29,6 +29,27 @@ npm run lint     # 린트
 npm run build    # 프로덕션 빌드 (dist/)
 ```
 
+## 학회 데이터 동기화
+
+학회 20개(`seed/catalog.yml`)의 마감 정보를 공개 데이터에서 받아 Firestore `conferences` 컬렉션에 저장합니다.
+브라우저는 이 컬렉션을 읽기만 하고, 쓰기는 이 스크립트(Admin SDK)만 합니다.
+
+```
+ccf-deadlines YAML ─┐
+                    ├─ 수집 → 파싱 → 공통 형식 변환 → 검증 ─→ 우선순위 병합 → Firestore
+seed/overrides.yml ─┘                (소스마다 동일한 순서)      (보정 파일 > ccf)
+```
+
+```bash
+npm run sync:dry   # 미리보기: out/conferences.json 생성 (Firebase 불필요)
+npm run sync       # Firestore 저장: 환경 변수 FIREBASE_SERVICE_ACCOUNT(서비스 계정 JSON) 필요
+```
+
+- GitHub Actions `Sync conferences` 워크플로가 매주 월요일 03:00(KST)에 실행합니다. 수동 실행도 가능합니다.
+- 저장소 Secrets에 `FIREBASE_SERVICE_ACCOUNT`를 등록해야 합니다.
+- 공개 데이터가 공식 사이트와 다르면 `seed/overrides.yml`에 공식 값을 적습니다. 이 값이 가장 우선합니다.
+- 목록에서 빠진 예전 회차는 삭제하지 않고 `active: false`로 비활성화합니다. 투고 계획이 참조할 수 있기 때문입니다.
+
 ## 폴더 구조
 
 ```
@@ -47,5 +68,5 @@ tests/unit/   단위 테스트
 | 항목 | 출처 | 라이선스 | 사용 방식 |
 |---|---|---|---|
 | 프로젝트 초기 뼈대 | [create-vite](https://github.com/vitejs/vite/tree/main/packages/create-vite) `react-ts` 템플릿 | MIT | 생성 후 데모 코드 제거 |
-| 학회 마감 데이터 | [ccfddl/ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) | MIT | 1순위 데이터 소스 (예정) |
+| 학회 마감 데이터 | [ccfddl/ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) | MIT | 1순위 데이터 소스. 동기화 스크립트가 받아 변환 (테스트에 형식 일부 인용) |
 | 학회 보조 정보 | [huggingface/ai-deadlines](https://github.com/huggingface/ai-deadlines) | MIT | 장소·회의 기간 보조 (예정) |
