@@ -17,20 +17,31 @@ export class CcfddlSource extends SourceJob<Raw, Item> {
     this.fetchText = fetchText
   }
 
-  static fileUrl(path: string) {
-    // raw.githubusercontent.com 이 막힌 네트워크가 있어 GitHub API(raw 응답)를 사용한다.
-    return `https://api.github.com/repos/ccfddl/ccf-deadlines/contents/conference/${path}.yml`
+  /**
+   * 받을 주소 후보. 앞에서부터 시도한다.
+   * 1) raw.githubusercontent.com: 호출 한도 없음. 단 일부 네트워크에서 차단됨
+   * 2) GitHub API(raw 응답): 어디서나 되지만 비로그인 시 시간당 60회 한도
+   */
+  static fileUrls(path: string) {
+    return [
+      `https://raw.githubusercontent.com/ccfddl/ccf-deadlines/main/conference/${path}.yml`,
+      `https://api.github.com/repos/ccfddl/ccf-deadlines/contents/conference/${path}.yml`,
+    ]
   }
 
   protected async fetch(ctx: SyncContext): Promise<Raw> {
     const results = await Promise.all(
       ctx.catalog.map(async (entry) => {
-        try {
-          return { entry, text: await this.fetchText(CcfddlSource.fileUrl(entry.ccfddl)) }
-        } catch (e) {
-          this.warn(`${entry.series} 다운로드 실패: ${(e as Error).message}`)
-          return null
+        const errors: string[] = []
+        for (const url of CcfddlSource.fileUrls(entry.ccfddl)) {
+          try {
+            return { entry, text: await this.fetchText(url) }
+          } catch (e) {
+            errors.push(`${new URL(url).host}: ${(e as Error).message}`)
+          }
         }
+        this.warn(`${entry.series} 다운로드 실패 (${errors.join(' / ')})`)
+        return null
       }),
     )
     return results.filter((r): r is Raw[number] => r !== null)

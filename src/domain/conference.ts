@@ -31,6 +31,8 @@ export interface ConferenceDeadline {
   /** 한 회차에 마감이 여러 번(라운드) 있을 때 1부터 시작. 한 번뿐이면 생략 */
   round?: number
   note?: string
+  /** 공식 발표 전이라 직전 회차 마감에서 연도만 옮겨 추정한 값. 화면에 "(예상)"으로 표시 */
+  estimated?: boolean
 }
 
 export interface Conference {
@@ -50,7 +52,12 @@ export interface Conference {
   location?: string
   /** 값을 제공한 소스 이름. 우선순위가 높은 소스가 뒤에 온다 */
   sources: string[]
+  /** 마감을 추정했다면 근거가 된 직전 회차 ID (예: iccv25) */
+  estimatedFrom?: string
 }
+
+/** 공식 발표된(추정이 아닌) 날짜가 있는 마감인지. 투고 계획의 대상 마감은 이것만 허용한다. */
+export const isConfirmed = (d: ConferenceDeadline) => d.at !== null && !d.estimated
 
 export const conferenceId = (series: string, year: number) => `${series}${String(year).slice(-2)}`
 

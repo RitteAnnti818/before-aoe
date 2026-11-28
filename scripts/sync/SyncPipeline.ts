@@ -63,6 +63,8 @@ export function mergePatch(base: ConferencePatch, over: ConferencePatch): Confer
     ;(result as Record<string, unknown>)[key] = value
   }
   result.sources = [...base.sources, ...over.sources.filter((s) => !base.sources.includes(s))]
+  // 보정 파일이 마감 목록을 교체했다면, 앞 소스가 남긴 "추정 근거"는 더 이상 맞지 않는다.
+  if (over.deadlines !== undefined && over.estimatedFrom === undefined) delete result.estimatedFrom
   return result
 }
 
