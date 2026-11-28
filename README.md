@@ -18,6 +18,9 @@ Vision · AI/ML · Robotics · Graphics 분야 20개 학회의 마감일을 AoE/
 
 Node.js 22 이상이 필요합니다 (`.nvmrc` 기준 26).
 
+1. Firebase 콘솔에서 프로젝트를 만들고 **Authentication > 이메일/비밀번호**, **Firestore**를 활성화합니다.
+2. `.env.example`을 `.env.local`로 복사한 뒤 웹 앱의 `firebaseConfig` 값을 채웁니다. (`.env.local`은 git에 올라가지 않습니다.)
+
 ```bash
 npm install      # 의존성 설치
 npm run dev      # 개발 서버 (http://localhost:5173)
