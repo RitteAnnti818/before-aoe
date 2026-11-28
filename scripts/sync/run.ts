@@ -16,12 +16,12 @@ import type { CatalogEntry, FetchText } from './types.ts'
 const dryRun = process.argv.includes('--dry-run')
 
 const fetchText: FetchText = async (url) => {
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github.raw',
-    'User-Agent': 'conftrack-sync',
+  const headers: Record<string, string> = { 'User-Agent': 'conftrack-sync' }
+  if (new URL(url).host === 'api.github.com') {
+    headers.Accept = 'application/vnd.github.raw'
+    if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   }
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  const res = await fetch(url, { headers })
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.text()
 }

@@ -58,6 +58,31 @@ const TWO_ROUND_YAML = `
           comment: Round 2
       timezone: AoE
 `
+const ICCV_BIENNIAL_YAML = `
+- title: ICCV
+  description: IEEE International Conference on Computer Vision
+  confs:
+    - year: 2023
+      id: iccv23
+      link: https://iccv2023.thecvf.com/
+      timeline:
+        - deadline: '2023-03-08 23:59:59'
+      timezone: UTC+0
+    - year: 2025
+      id: iccv25
+      link: https://iccv.thecvf.com/Conferences/2025
+      timeline:
+        - abstract_deadline: '2025-03-04 09:59:59'
+          deadline: '2025-03-08 09:59:59'
+      timezone: UTC+0
+    - year: 2027
+      id: iccv27
+      link: https://iccv.thecvf.com/Conferences/2027
+      timeline:
+        - deadline: 'TBD'
+      timezone: AoE
+      place: Hong Kong, China
+`
 const BAD_TZ_YAML = `
 - title: BAD
   confs:
@@ -122,6 +147,30 @@ describe('CcfddlAdapter: ccf-deadlines 형식 → 공통 형식 (Adapter)', () =
     ])
   })
 
+  it('최신 회차 논문 마감이 TBD면 직전 회차 마감을 연도만 옮겨 추정한다 (격년 개최)', async () => {
+    const c = adapter.adapt(await parse(ICCV_BIENNIAL_YAML), entry('iccv', 'AI/iccv'))
+    expect(c.id).toBe('iccv27')
+    expect(c.estimatedFrom).toBe('iccv25')
+    expect(c.sourceTimezone).toBe('UTC+0') // 근거 회차의 시간대
+    expect(c.location).toBe('Hong Kong, China') // 마감 외 정보는 최신 회차 값
+    expect(c.deadlines).toEqual([
+      { type: 'abstract', at: utc('2027-03-04T09:59:59'), estimated: true },
+      { type: 'paper', at: utc('2027-03-08T09:59:59'), estimated: true },
+    ])
+  })
+
+  it('추정할 이전 회차가 없으면 마감 미정(null) 그대로 둔다', async () => {
+    const c = adapter.adapt(await parse(NIPS_TBD_YAML), entry('neurips', 'AI/nips'))
+    expect(c.estimatedFrom).toBeUndefined()
+    expect(c.deadlines!.every((d) => d.at === null && !d.estimated)).toBe(true)
+  })
+
+  it('마감이 발표된 회차는 추정하지 않는다', async () => {
+    const c = adapter.adapt(await parse(CVPR_YAML), entry('cvpr', 'AI/cvpr'))
+    expect(c.estimatedFrom).toBeUndefined()
+    expect(c.deadlines!.some((d) => d.estimated)).toBe(false)
+  })
+
   it('알 수 없는 시간대면 예외를 던진다', async () => {
     const series = await parse(BAD_TZ_YAML)
     expect(() => adapter.adapt(series, entry('bad', 'AI/bad'))).toThrow(/알 수 없는 시간대/)
@@ -152,6 +201,19 @@ describe('SourceJob: 동기화 순서 고정 (Template Method)', () => {
     expect(result.warnings).toHaveLength(2)
     expect(result.warnings.join('\n')).toMatch(/gone 다운로드 실패/)
     expect(result.warnings.join('\n')).toMatch(/bad 변환 실패/)
+  })
+
+  it('첫 번째 주소(raw)가 막히면 두 번째 주소(API)로 받는다', async () => {
+    const tried: string[] = []
+    const rawBlocked = async (url: string) => {
+      tried.push(new URL(url).host)
+      if (url.includes('raw.githubusercontent.com')) throw new Error('ENOTFOUND')
+      return CVPR_YAML
+    }
+    const result = await new CcfddlSource(rawBlocked).run({ catalog: [entry('cvpr', 'AI/cvpr')] })
+    expect(tried).toEqual(['raw.githubusercontent.com', 'api.github.com'])
+    expect(result.patches.map((p) => p.id)).toEqual(['cvpr27'])
+    expect(result.warnings).toEqual([])
   })
 
   it('보정 파일 소스도 같은 순서로 실행된다', async () => {
@@ -226,6 +288,17 @@ describe('mergePatch / validateConference', () => {
     sourceTimezone: 'AoE',
     deadlines: [{ type: 'paper', at: null }],
   }
+
+  it('보정 파일이 마감을 교체하면 추정 근거(estimatedFrom)를 지운다', () => {
+    const estimated = { ...base, estimatedFrom: 'x25' }
+    const merged = mergePatch(estimated, {
+      id: 'x27',
+      sources: ['override'],
+      deadlines: [{ type: 'paper', at: utc('2027-03-01T00:00:00') }],
+    })
+    expect(merged.estimatedFrom).toBeUndefined()
+    expect(mergePatch(estimated, { id: 'x27', sources: ['override'], location: 'A' }).estimatedFrom).toBe('x25')
+  })
 
   it('undefined 값은 덮어쓰지 않는다', () => {
     expect(mergePatch(base, { id: 'x27', sources: ['override'], title: undefined }).title).toBe('X')

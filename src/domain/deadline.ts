@@ -87,6 +87,23 @@ export function toUtcInstant(localDateTime: string, offset: UtcOffsetMinutes): D
   return new Date(asIfUtc - offset * MINUTE_MS)
 }
 
+/**
+ * 로컬 날짜·시간 문자열의 연도만 years 만큼 옮긴다. 월·일·시각은 그대로 둔다.
+ * 직전 회차 마감으로 다음 회차 마감을 추정할 때 사용한다.
+ * 2월 29일이 평년으로 옮겨지면 2월 28일로 맞춘다.
+ */
+export function shiftLocalYears(localDateTime: string, years: number): string {
+  const m = DATE_TIME_PATTERN.exec(localDateTime.trim())
+  if (!m) throw new InvalidDateTimeError(localDateTime)
+  const year = Number(m[1]) + years
+  let day = m[3]
+  if (m[2] === '02' && day === '29') {
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+    if (!leap) day = '28'
+  }
+  return `${year}-${m[2]}-${day}${localDateTime.trim().slice(10)}`
+}
+
 /** 데이터 소스 표기(날짜 문자열 + 시간대 문자열)를 바로 UTC 시각으로 변환한다. */
 export function parseDeadline(localDateTime: string, timezone: string): Date {
   return toUtcInstant(localDateTime, parseTimezone(timezone))

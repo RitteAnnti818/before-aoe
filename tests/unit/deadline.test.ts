@@ -11,6 +11,7 @@ import {
   offsetLabel,
   parseDeadline,
   parseTimezone,
+  shiftLocalYears,
   timeRemaining,
   toUtcInstant,
 } from '../../src/domain/deadline'
@@ -72,6 +73,22 @@ describe('toUtcInstant / parseDeadline: UTC 저장', () => {
       expect(() => toUtcInstant(input, 0)).toThrow(InvalidDateTimeError)
     },
   )
+})
+
+describe('shiftLocalYears: 직전 회차 마감으로 다음 회차 추정', () => {
+  it.each([
+    ['2025-03-08 09:59:59', 2, '2027-03-08 09:59:59'],
+    ['2026-05-12 23:59:59', 1, '2027-05-12 23:59:59'],
+    ['2026-05-12', 1, '2027-05-12'],
+    ['2024-02-29 23:59:59', 1, '2025-02-28 23:59:59'], // 윤년 → 평년
+    ['2024-02-29 23:59:59', 4, '2028-02-29 23:59:59'], // 윤년 → 윤년
+  ])('%s 를 %i년 옮기면 %s', (input, years, expected) => {
+    expect(shiftLocalYears(input, years)).toBe(expected)
+  })
+
+  it('잘못된 형식은 거절한다', () => {
+    expect(() => shiftLocalYears('TBD', 1)).toThrow(InvalidDateTimeError)
+  })
 })
 
 describe('formatInOffset / offsetLabel: 화면 표시', () => {
