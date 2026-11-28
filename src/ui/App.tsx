@@ -3,8 +3,9 @@ import type { AuthService } from '../domain/auth'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth, RequireGuest } from './auth/RouteGuards'
 import { AppLayout } from './components/AppLayout'
-import { HomePage } from './pages/HomePage'
+import { ConferenceListPage } from './pages/ConferenceListPage'
 import { LoginPage } from './pages/LoginPage'
+import { ServicesContext, type AppServices } from './services/ServicesContext'
 
 const router = createBrowserRouter([
   {
@@ -16,17 +17,24 @@ const router = createBrowserRouter([
     children: [
       {
         element: <AppLayout />,
-        children: [{ path: '/', element: <HomePage /> }],
+        children: [{ path: '/', element: <ConferenceListPage /> }],
       },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ])
 
-export default function App({ authService }: { authService: AuthService }) {
+interface Props {
+  authService: AuthService
+  services: AppServices
+}
+
+export default function App({ authService, services }: Props) {
   return (
     <AuthProvider service={authService}>
-      <RouterProvider router={router} />
+      <ServicesContext.Provider value={services}>
+        <RouterProvider router={router} />
+      </ServicesContext.Provider>
     </AuthProvider>
   )
 }
