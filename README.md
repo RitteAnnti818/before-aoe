@@ -29,6 +29,20 @@ npm run lint     # 린트
 npm run build    # 프로덕션 빌드 (dist/)
 ```
 
+## 배포
+
+같은 빌드 결과물(`dist/`)을 두 곳에 배포합니다. 기본 경로만 다릅니다.
+
+| 대상 | 주소 | 빌드 | 새로고침 404 대응 |
+|---|---|---|---|
+| JCloud (최종 제출) | 할당된 주소의 루트 `/` | `npm run build` | 웹서버 설정 (`try_files $uri /index.html`) |
+| GitHub Pages (미리보기·백업) | `https://<user>.github.io/before-aoe/` | `BASE_PATH=/before-aoe/ npm run build` | `404.html` 복사 |
+
+GitHub Pages 는 `main` 에 병합되면 `Deploy to GitHub Pages` 워크플로가 자동 배포합니다. 준비 사항:
+- 저장소 **Settings → Pages → Source: GitHub Actions**
+- 저장소 Secret `FIREBASE_WEB_ENV`: `.env.local` 내용 그대로
+- Firebase 콘솔 **Authentication → 설정 → 승인된 도메인**에 `<user>.github.io` 추가
+
 ## 학회 데이터 동기화
 
 학회 20개(`seed/catalog.yml`)의 마감 정보를 공개 데이터에서 받아 Firestore `conferences` 컬렉션에 저장합니다.

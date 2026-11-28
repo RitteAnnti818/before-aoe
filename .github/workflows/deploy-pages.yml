@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+# main 에 병합되면 빌드해서 https://<user>.github.io/<repo>/ 에 배포한다 (미리보기·백업용).
+# 최종 제출용 배포는 JCloud.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      # Firebase 웹 설정(.env.local 과 같은 내용)을 저장소 Secret FIREBASE_WEB_ENV 에서 가져온다.
+      - name: Write Firebase web config
+        env:
+          FIREBASE_WEB_ENV: ${{ secrets.FIREBASE_WEB_ENV }}
+        run: |
+          if [ -z "$FIREBASE_WEB_ENV" ]; then
+            echo "::error::Secret FIREBASE_WEB_ENV 가 없습니다. .env.local 내용을 등록해 주세요."
+            exit 1
+          fi
+          printf '%s\n' "$FIREBASE_WEB_ENV" > .env.production.local
+
+      - run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      # SPA 새로고침 대응: 없는 경로(예: /before-aoe/login)도 앱을 열도록 index.html 을 404.html 로 복사
+      - run: cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
