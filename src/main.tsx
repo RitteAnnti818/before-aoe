@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { browserStorage, CachedConferenceRepository } from './data/decorators/CachedConferenceRepository'
 import { FirestoreBookmarkRepository } from './data/firestore/FirestoreBookmarkRepository'
 import { FirestoreConferenceRepository } from './data/firestore/FirestoreConferenceRepository'
 import { FirebaseAuthAdapter } from './infra/auth/FirebaseAuthAdapter'
@@ -13,7 +14,8 @@ import App from './ui/App.tsx'
 const authService = new FirebaseAuthAdapter(firebaseAuth)
 const events = createEventBus()
 const services = {
-  conferences: new FirestoreConferenceRepository(db),
+  // Decorator: Firestore 저장소에 캐시를 덧씌운다 (화면·Firestore 구현은 변경 없음)
+  conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage()),
   bookmarks: new BookmarkService(new FirestoreBookmarkRepository(db), events),
   events,
 }
