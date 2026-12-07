@@ -7,7 +7,7 @@
 | 이름 / 학번 | 김희연 / 202312655 |
 | 진행 방식 | 개인 |
 | GitHub 저장소 | https://github.com/RitteAnnti818/before-aoe |
-| 제출 기준 커밋 SHA | `TODO (제출 직전 main 의 최신 SHA)` |
+| 제출 기준 커밋 SHA | `8c0c2877b161b5128a47eedfaff62d07d2dfa0c8` (태그 `v1.0.0`, main) |
 | JCloud 배포 주소 | http://s.jedutools.io:22121/ |
 | 보조 배포 주소 (GitHub Pages) | https://ritteannti818.github.io/before-aoe/ |
 | 시연 영상 | https://youtu.be/dGNNhgzOLGU (2분 56초) |
