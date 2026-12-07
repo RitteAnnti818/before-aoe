@@ -205,11 +205,17 @@ git diff before-patterns main -- src scripts   # 패턴 5~10 적용 전·후 코
 
 ```mermaid
 classDiagram
-  class ConferencePatch { <<Target>> id; deadlines; guideline ... }
+  class ConferencePatch {
+    <<Target>>
+    id; deadlines; guideline ...
+  }
   class CcfddlAdapter { adapt(series, entry) ConferencePatch }
   class GuidelineAdapter { adapt(id, entry) ConferencePatch }
   class OverrideAdapter { adapt(id, entry) ConferencePatch }
-  class AuthService { <<Target>> signIn() signUp() signOut() onAuthStateChanged() }
+  class AuthService {
+    <<Target>>
+    signIn() signUp() signOut() onAuthStateChanged()
+  }
   class FirebaseAuthAdapter
   CcfddlAdapter ..> ConferencePatch
   GuidelineAdapter ..> ConferencePatch
@@ -259,11 +265,17 @@ classDiagram
 
 ```mermaid
 classDiagram
-  class ConferenceSortStrategy { <<interface>> id; label; compare(a, b, now) }
+  class ConferenceSortStrategy {
+    <<interface>>
+    id; label; compare(a, b, now)
+  }
   ConferenceSortStrategy <|.. sortByUpcomingDeadline
   ConferenceSortStrategy <|.. sortByTitle
   ConferenceSortStrategy <|.. sortByField
-  class TimeDisplayStrategy { <<interface>> offset; format(at); dDay(at, now) }
+  class TimeDisplayStrategy {
+    <<interface>>
+    offset; format(at); dDay(at, now)
+  }
   TimeDisplayStrategy <|.. KST_DISPLAY
   TimeDisplayStrategy <|.. AOE_DISPLAY
   ConferenceListPage --> ConferenceSortStrategy
@@ -284,10 +296,16 @@ classDiagram
 
 ```mermaid
 classDiagram
-  class BookmarkRepository { <<interface>> list() add() remove() updateMemo() }
+  class BookmarkRepository {
+    <<interface>>
+    list() add() remove() updateMemo()
+  }
   BookmarkRepository <|.. FirestoreBookmarkRepository
   BookmarkRepository <|.. InMemoryBookmarkRepository
-  class ConferenceRepository { <<interface>> listActive() }
+  class ConferenceRepository {
+    <<interface>>
+    listActive()
+  }
   ConferenceRepository <|.. FirestoreConferenceRepository
   ConferenceRepository <|.. CachedConferenceRepository
   BookmarkService --> BookmarkRepository
@@ -327,11 +345,17 @@ classDiagram
 
 ```mermaid
 classDiagram
-  class Command { <<interface>> id; label; execute() BookmarkState; undo() BookmarkState }
+  class Command {
+    <<interface>>
+    id; label; execute() BookmarkState; undo() BookmarkState
+  }
   Command <|.. AddBookmarkCommand
   Command <|.. RemoveBookmarkCommand : removed(메모 포함 이전 상태)
   Command <|.. UpdateMemoCommand : before(이전 메모)
-  class CommandHistory { <<Invoker>> execute(cmd); undo(id); canUndo(id) }
+  class CommandHistory {
+    <<Invoker>>
+    execute(cmd); undo(id); canUndo(id)
+  }
   CommandHistory o-- Command
   Command --> BookmarkRepository : Receiver
 ```
@@ -374,7 +398,10 @@ flowchart LR
 
 ```mermaid
 classDiagram
-  class ConferenceRepository { <<Component>> listActive() }
+  class ConferenceRepository {
+    <<Component>>
+    listActive()
+  }
   ConferenceRepository <|.. FirestoreConferenceRepository
   ConferenceRepository <|.. CachedConferenceRepository
   CachedConferenceRepository o-- ConferenceRepository : inner
@@ -401,7 +428,10 @@ conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db
 
 ```mermaid
 classDiagram
-  class ConferenceSpec { <<Component>> isSatisfiedBy(c, ctx); describe() }
+  class ConferenceSpec {
+    <<Component>>
+    isSatisfiedBy(c, ctx); describe()
+  }
   ConferenceSpec <|.. FieldIs
   ConferenceSpec <|.. TextMatches
   ConferenceSpec <|.. HasOpenDeadline
