@@ -1,4 +1,4 @@
-# ConfTrack — 학회 마감·투고 규정 관리 서비스
+# ConfTrack 학회 마감 관리 서비스
 
 2026학년도 2학기 초급프로젝트 Term Project 보고서
 
@@ -7,50 +7,55 @@
 | 이름 / 학번 | 김희연 / 202312655 |
 | 진행 방식 | 개인 |
 | GitHub 저장소 | https://github.com/RitteAnnti818/before-aoe |
-| 제출 기준 커밋 SHA | `8c0c2877b161b5128a47eedfaff62d07d2dfa0c8` (태그 `v1.0.0`, main) |
-| JCloud 배포 주소 | http://s.jedutools.io:22121/ |
+| 제출 기준 커밋 | `8c0c2877b161b5128a47eedfaff62d07d2dfa0c8` (태그 `v1.0.0`) |
+| 배포 주소 (JCloud) | http://s.jedutools.io:22121/ |
 | 보조 배포 주소 (GitHub Pages) | https://ritteannti818.github.io/before-aoe/ |
-| 시연 영상 | https://youtu.be/dGNNhgzOLGU (2분 56초) |
-| 테스트 계정 | LMS 제출란에 별도 기재 (저장소에는 넣지 않음) |
+| 시연 영상 | https://youtu.be/dGNNhgzOLGU |
+| 테스트 계정 | LMS 제출란에 따로 적음 |
 
 ---
 
 ## 01 서비스 소개
 
-### 주제와 사용자
+### 만들게 된 이유
 
-**ConfTrack**은 Vision · AI/ML · Robotics · Graphics 분야에 논문을 내는 학부연구생·대학원생을 위한 학회 마감 관리 서비스다.
+논문을 낼 학회를 고르다 보면 마감일을 확인하는 데 생각보다 시간이 많이 든다. 학회마다 마감 기준 시간대가 달라서 AoE(UTC-12)를 쓰는 곳도 있고 미국 서부 시간이나 UTC를 쓰는 곳도 있다. 그래서 "한국 시간으로 언제까지인지"를 매번 따로 계산해야 했다.
 
-### 해결할 문제
+심사 방식도 학회마다 다르다. RSS 2027은 먼저 extended abstract를 받고, Decision Stage 1과 Rebuttal, Decision Stage 2를 거친 뒤에 최종 논문을 받는다. WACV는 Round 1과 Round 2로 나뉘고, ICML 2027은 중간에 1차 탈락 통보가 있다. 이런 정보는 학회 홈페이지마다 흩어져 있어서 한눈에 비교하기 어렵다.
 
-1. **마감 시각의 시간대가 제각각이다.** 학회마다 AoE(UTC−12), UTC−8, UTC+0 등 서로 다른 기준을 쓴다. 한국에서 "며칠 몇 시까지"인지, 남은 일수가 며칠인지 직접 계산해야 한다.
-2. **학회마다 심사 절차와 투고 규정이 다르다.** 예를 들어 RSS 2027은 extended abstract(5+1쪽) → Decision Stage 1 → Rebuttal → Decision Stage 2 → 최종 논문(8쪽)의 2단계 심사를 한다. WACV는 Round 1·2, ICML 2027은 1차 탈락 통보가 있다. 이 정보가 각 학회 홈페이지에 흩어져 있다.
-3. **관심 학회를 모아 보고 메모할 곳이 없다.**
+ConfTrack은 이 두 가지를 한 화면에서 볼 수 있게 만든 서비스다. Vision, AI/ML, Robotics, Graphics 분야 학회 20개를 골라 넣었고, 이 분야에 논문을 준비하는 학부연구생과 대학원생을 사용자로 생각했다.
 
-### 구현 범위
+### 주요 기능
 
-| 기능 | 내용 |
-|---|---|
-| 로그인 | Firebase Authentication 이메일·비밀번호 회원가입·로그인·로그아웃. 로그인하지 않으면 로그인 화면으로 이동 |
-| 학회 목록 | 20개 학회의 최신 회차, 논문 마감, D-day 배지(7일 이내 빨강, 30일 이내 주황). 분야 필터, 검색, 마감 남은 학회만, 즐겨찾기만 보기. 정렬 3종(마감 임박순·이름순·분야순). **KST·AoE 표시 전환** |
-| 예상 마감 | 아직 발표되지 않은(TBD) 마감은 직전 회차 마감을 연도만 옮겨 "(est.)"로 표시 (예: ICCV 2027 ← ICCV 2025) |
-| 공식 일정표·투고 규정 | 카드의 **More**에서 학회 공식 Important Dates 표를 원문 이름 그대로 표시(지난 일정 흐리게, 다음 일정 강조). 페이지 제한, 심사 방식, 유의 사항, 공식 출처 링크 |
-| 즐겨찾기·메모 (본인 데이터 CRUD) | 별표로 추가(Create)·해제(Delete), 목록 조회(Read), 메모 작성·수정(Update, 200자). 새로고침·재로그인 후 유지 |
-| 실행 취소 | 즐겨찾기 추가·해제·메모 수정 후 알림의 **Undo**로 되돌리기 (해제를 되돌리면 메모까지 복구) |
-| 데이터 동기화 | GitHub Actions가 매주 공개 데이터(ccf-deadlines)와 직접 조사한 규정 파일을 합쳐 Firestore에 저장 |
+로그인은 Firebase Authentication의 이메일/비밀번호 방식을 사용했다. 로그인하지 않은 상태로 목록 주소에 들어가면 로그인 화면으로 이동한다.
+
+학회 목록에는 각 학회의 가장 최근 회차와 논문 마감일, D-day가 나온다. 마감이 7일 안으로 남으면 빨간색, 30일 안이면 주황색으로 표시해서 급한 학회가 눈에 띄게 했다. 시간은 KST와 AoE 중에서 골라 볼 수 있다. 분야별로 거르거나 이름과 장소로 검색할 수 있고, 마감 임박순, 이름순, 분야순으로 정렬할 수 있다.
+
+아직 마감일이 발표되지 않은 학회도 있다. 이럴 때 빈칸으로 두기보다 지난 회차 날짜를 기준으로 예상 날짜를 보여 주는 게 더 쓸모 있다고 생각했다. 예를 들어 ICCV 2027은 ICCV 2025 마감일에서 연도만 바꿔 보여 주고, 실제 날짜와 헷갈리지 않게 `(est.)`를 붙였다.
+
+카드의 More 버튼을 누르면 그 학회의 공식 일정표와 투고 규정이 나온다. 일정 단계 이름은 학회 홈페이지에 적힌 그대로 썼다. 처음에는 "1차, 2차"처럼 통일하려고 했는데, 학회마다 Stage, Round처럼 부르는 이름이 달라서 바꿔 부르면 오히려 공식 홈페이지와 대조하기 어려웠다. 이미 지난 일정은 흐리게, 다음 일정은 강조해서 보여 주고, 페이지 제한과 심사 방식, 출처 링크도 함께 넣었다.
+
+사용자 데이터로는 즐겨찾기와 메모를 저장한다. 별을 눌러 즐겨찾기에 추가하거나 해제할 수 있고, 즐겨찾기한 학회에는 200자까지 메모를 남길 수 있다. 실수로 해제했을 때를 대비해 알림에 Undo 버튼을 넣었다. 해제를 되돌리면 메모도 같이 돌아온다.
+
+학회 데이터는 GitHub Actions가 매주 월요일 새벽에 갱신한다. 공개 데이터(ccf-deadlines)와 직접 정리한 규정 파일을 합쳐 Firestore에 저장하는 방식이다.
+
+### 진행 중에 바꾼 것
+
+처음 계획에서는 "내 투고 계획" 기능이 중심이었다. 논문마다 어느 학회에 낼지 정해 두고, 준비부터 심사 결과까지 상태를 바꿔 가며 관리하는 기능이다. 시제품을 만들어 써 봤는데 기대만큼 쓸모 있지 않았다. 그보다는 학회마다 몇 페이지까지 낼 수 있는지, 심사를 몇 단계로 하는지 같은 정보가 더 필요하다고 생각했다. 그래서 투고 계획 기능은 빼고, 그 자리에 공식 일정표와 투고 규정을 넣었다(PR #9, #10).
 
 ### 제한사항
 
-- 학회 데이터는 주 1회 동기화되고, 브라우저 캐시는 1시간이라 공식 발표가 앱에 반영되기까지 시간이 걸린다.
-- 투고 규정·일정표는 사람이 공식 홈페이지를 확인해 기록한다(2026-11-28 기준). IROS 2027은 공식 CFP가 아직 없어 규정을 표시하지 않는다. 일정표가 이미지로만 제공된 CoRL 2026은 일부 행만 기록했다.
-- 실행 취소 이력은 브라우저 세션 안에서만 유지된다.
-- **범위 변경:** 처음에는 "내 투고 계획(논문 → 학회, 준비 → 제출 → 심사 상태 관리)" 기능을 핵심으로 계획했다. 단일 컴포넌트 시제품(v0)을 만들어 사용해 본 뒤, 사용성이 낮다고 판단해 제외했다. 대신 실제 투고 준비에 더 필요한 **학회별 공식 일정표·투고 규정** 기능으로 바꿨다(PR #9, #10).
+- 학회 데이터는 일주일에 한 번 갱신하고 브라우저 캐시도 1시간 유지한다. 그래서 공식 발표가 앱에 반영되기까지 시간이 걸릴 수 있다.
+- 투고 규정과 일정표는 2026년 11월 28일에 공식 홈페이지를 확인해서 적은 내용이다. IROS 2027은 아직 CFP가 나오지 않아 규정 대신 확인된 사실만 메모로 남겼다. CoRL 2026은 일정표가 이미지로만 올라와 있어서 확인할 수 있는 행만 넣었다.
+- Undo 기록은 새로고침하면 사라진다.
 
 ---
 
-## 02 화면·데이터 설계
+## 02 설계
 
-### 서비스 구성도
+### 전체 구성
+
+별도의 백엔드 서버는 두지 않았다. 화면은 정적 파일로 배포하고, 로그인과 데이터 저장은 Firebase를 사용했다. 학회 데이터를 서버에서 주기적으로 갱신하려면 Cloud Functions가 필요한데, 유료 요금제여야 해서 대신 GitHub Actions의 예약 실행을 사용했다.
 
 ```mermaid
 flowchart LR
@@ -64,85 +69,86 @@ flowchart LR
     F[(Cloud Firestore<br/>+ Security Rules)]
   end
   subgraph GH[GitHub Actions]
-    CI[CI: lint·typecheck·단위 테스트·규칙 테스트·빌드]
-    S[Sync: 주 1회 학회 데이터 동기화]
+    CI[CI: 린트, 타입 검사, 테스트, 빌드]
+    S[주 1회 학회 데이터 동기화]
   end
   CCF[(ccf-deadlines<br/>공개 YAML)]
-  SEED[(seed/*.yml<br/>규정·보정 파일)]
+  SEED[(seed 폴더<br/>규정, 보정 파일)]
 
   J -- 화면 제공 --> B
   P -- 화면 제공 --> B
   B -- 로그인 --> A
-  B -- 읽기·쓰기<br/>(규칙 검사) --> F
+  B -- 읽기/쓰기, 규칙 검사 --> F
   CCF --> S
   SEED --> S
-  S -- Admin SDK 쓰기 --> F
+  S -- Admin SDK로 쓰기 --> F
 ```
 
-- 별도 서버 없이 정적 호스팅과 Firebase만 사용한다. Cloud Functions는 유료 요금제가 필요해 쓰지 않았다. 학회 데이터 쓰기는 GitHub Actions의 Admin SDK가 맡는다.
-- 브라우저는 학회 데이터를 **읽기만** 하고, 쓰기는 본인 즐겨찾기에만 할 수 있다.
+브라우저에서는 학회 데이터를 읽기만 할 수 있다. 학회 데이터를 쓰는 건 동기화 스크립트뿐이고, 사용자가 쓸 수 있는 데이터는 자기 즐겨찾기밖에 없다.
 
-### 주요 화면 흐름
+### 화면 흐름
 
 ```mermaid
 flowchart LR
   L[로그인 / 회원가입] -->|성공| C[학회 목록]
-  C -->|More| M[공식 일정표 · 투고 규정]
-  C -->|☆| BM[즐겨찾기 추가 → 알림 + Undo]
-  BM --> MEMO[메모 작성·수정]
-  C -->|★| RM[해제 → 알림 + Undo]
+  C -->|More| M[공식 일정표, 투고 규정]
+  C -->|별 추가| BM[즐겨찾기, 알림과 Undo]
+  BM --> MEMO[메모 작성, 수정]
+  C -->|별 해제| RM[해제, 알림과 Undo]
   C -->|Sign out| L
-  X[비로그인 상태로 보호된 주소 접근] -->|자동 이동| L
+  X[로그인 없이 목록 주소 접근] -->|자동 이동| L
 ```
 
-### 코드 구조 (역할 분리)
+### 코드 구조
+
+코드는 역할에 따라 폴더를 나눴다.
 
 ```
 src/
-  domain/     규칙과 계산 (시간대·D-day, 정렬 전략, 필터 조건, 규정 표시, 입력 검사) — React·Firebase 를 모름
-  services/   흐름 조율 (BookmarkService, 명령, 이벤트)
-  data/       저장소 인터페이스와 구현 (Firestore / 메모리 / 캐시 데코레이터)
+  domain/     시간대 계산, D-day, 정렬, 필터, 입력 검사 같은 규칙 (React, Firebase와 무관)
+  services/   즐겨찾기 처리 흐름, Undo 명령, 이벤트
+  data/       저장소 인터페이스와 구현 (Firestore, 메모리, 캐시)
   infra/      Firebase 초기화, 인증 어댑터, 이벤트 버스
-  ui/         화면 (pages, components, hooks) — 서비스·저장소 인터페이스만 사용
-  main.tsx    조립 지점: 구현체를 선택해 주입
-scripts/sync/ 데이터 동기화 (GitHub Actions 에서 실행)
+  ui/         화면 (페이지, 컴포넌트, 훅)
+  main.tsx    실제로 어떤 구현을 쓸지 연결하는 곳
+scripts/sync/ 학회 데이터 동기화 (GitHub Actions에서 실행)
 ```
 
-화면 → 서비스 → 도메인·저장소 방향으로만 의존한다. 구현체(Firestore 등)는 `main.tsx`에서만 선택한다.
+화면 코드는 Firestore를 직접 부르지 않고 저장소 인터페이스만 사용한다. Firestore 구현을 고르는 건 `main.tsx` 한 곳에서만 한다. 이렇게 나눠 둔 덕분에 테스트할 때는 Firestore 대신 메모리 저장소를 넣을 수 있었다.
 
-### Firestore 데이터 구조
+### 데이터 구조
 
-| 경로 | 주요 필드 | 쓰는 주체 |
+| 경로 | 주요 필드 | 쓰는 쪽 |
 |---|---|---|
-| `conferences/{id}` (예: `rss27`) | `series`, `title`, `fullName`, `year`, `fields[]`, `deadlines[{type, at, round?, estimated?, note?}]`, `sourceTimezone`, `link`, `dates`, `location`, `sources[]`, `estimatedFrom?`, `guideline{edition, pages[], review?, notes[], source, checked, timeline{edition, source, entries[{event, date?, at?, timezone?, dateText?, detail?}]}}`, `active`, `syncedAt` | 동기화 스크립트(Admin SDK) |
+| `conferences/{id}` (예: `rss27`) | 학회 이름, 연도, 분야, 마감 목록, 원래 시간대, 링크, 개최 장소, 투고 규정과 일정표, 활성 여부 | 동기화 스크립트 |
 | `users/{uid}` | 프로필 | 본인 |
-| `users/{uid}/bookmarks/{confId}` | `memo`(≤200자), `createdAt`(서버 시각) | 본인 |
+| `users/{uid}/bookmarks/{confId}` | `memo` (200자 이하), `createdAt` (서버 시각) | 본인 |
 
-- 마감 시각은 모두 **UTC**로 저장하고, 화면에서 선택한 시간대(KST·AoE)로 바꿔 보여준다.
-- 즐겨찾기 문서 ID를 학회 ID로 정해, 같은 학회를 두 번 즐겨찾기할 수 없게 했다.
-- 새 회차가 나와 목록에서 빠진 예전 회차(예: `cvpr26`)는 **삭제하지 않고 `active: false`로 비활성화**한다. 사용자의 즐겨찾기가 예전 회차 문서를 가리키고 있을 수 있기 때문이다.
+마감 시각은 모두 UTC로 저장하고 화면에서 고른 시간대로 바꿔 보여 준다. 즐겨찾기 문서 ID를 학회 ID와 같게 해서 같은 학회가 두 번 들어가지 않도록 했다.
+
+새 회차가 나오면 예전 회차(예: `cvpr26`)는 지우지 않고 `active: false`로만 바꾼다. 누군가 예전 회차를 즐겨찾기해 둔 경우를 생각했기 때문이다.
 
 ### 접근 권한
 
-| 데이터 | 비로그인 | 본인 | 다른 사용자 |
+| 데이터 | 로그인 안 함 | 본인 | 다른 사용자 |
 |---|---|---|---|
-| `conferences` 읽기 | 거절 | 허용 | 허용 |
-| `conferences` 쓰기 | 거절 | 거절 | 거절 |
-| `users/{uid}` 읽기·쓰기 | 거절 | 허용 | 거절 |
-| `users/{uid}/bookmarks` 읽기·삭제 | 거절 | 허용 | 거절 |
-| `users/{uid}/bookmarks` 생성 | 거절 | 조건부 허용 ¹ | 거절 |
-| `users/{uid}/bookmarks` 수정 | 거절 | 조건부 허용 ² | 거절 |
+| 학회 읽기 | 거절 | 허용 | 허용 |
+| 학회 쓰기 | 거절 | 거절 | 거절 |
+| 사용자 프로필 읽기, 쓰기 | 거절 | 허용 | 거절 |
+| 즐겨찾기 읽기, 삭제 | 거절 | 허용 | 거절 |
+| 즐겨찾기 생성 | 거절 | 조건부 허용 (1) | 거절 |
+| 즐겨찾기 수정 | 거절 | 조건부 허용 (2) | 거절 |
 | 그 밖의 경로 | 거절 | 거절 | 거절 |
 
-¹ 존재하는 학회만, 필드는 `memo`·`createdAt`만, 메모는 200자 이하 문자열, `createdAt`은 서버 시각이어야 한다.
-² `memo`만 바꿀 수 있고, 200자 이하 문자열이어야 한다.
+(1) 실제로 있는 학회만 즐겨찾기할 수 있다. 필드는 `memo`와 `createdAt`만 허용하고, 메모는 200자 이하 문자열, `createdAt`은 서버 시각이어야 한다.
+(2) 메모만 바꿀 수 있고 200자 이하 문자열이어야 한다.
 
-### Security Rules 핵심 ([firestore.rules](../firestore.rules))
+이 조건은 화면에서만 막는 게 아니라 [firestore.rules](../firestore.rules)로 Firestore 서버에서 검사한다. 그래서 브라우저 개발자 도구로 요청을 직접 보내도 거절된다.
 
 ```
 match /conferences/{confId} {
   allow read: if signedIn();
-  allow write: if false;                     // 쓰기는 Admin SDK(동기화)만
+  allow write: if false;                     // 쓰기는 동기화 스크립트(Admin SDK)만
 }
 match /users/{uid}/bookmarks/{confId} {
   allow read, delete: if isOwner(uid);
@@ -157,51 +163,56 @@ match /users/{uid}/bookmarks/{confId} {
 }
 ```
 
-화면에서 버튼을 숨기는 것과 별개로, 허용되지 않은 요청은 저장 단계에서 거절된다. 검증 결과는 04절에 있다.
-
 ### 서비스 규칙
 
-| # | 규칙 | 구현 위치 | 검증 |
-|---|---|---|---|
-| S1 | 마감 시각은 UTC로 저장한다. 출처마다 다른 시간대 표기(AoE, UTC±H, UTC+5:30 등)를 해석하고, 선택한 시간대의 **달력 날짜 기준**으로 D-day를 계산한다(같은 순간도 KST로는 D-1, AoE로는 D-Day일 수 있다). 마감 시각 정각까지는 "지나지 않음"으로 본다 | `src/domain/deadline.ts` | `deadline.test.ts` 50개 |
-| S2 | 최신 회차 논문 마감이 미정이면 직전 회차 마감을 연도만 옮겨 추정하고 "(est.)"로 구분한다(윤년 2/29 → 평년 2/28 보정). 공식 마감이 나오면 실제 값으로 바뀐다 | `scripts/sync/adapters/CcfddlAdapter.ts`, `shiftLocalYears` | `sync.test.ts`, `deadline.test.ts` |
-| S3 | 공식 일정표는 홈페이지 표기를 지어내지 않는다. 시각이 적힌 행만 정확한 시각으로 변환하고, 날짜만 있으면 날짜만, 날짜가 확정되지 않은 행은 원문(`dateText`)을 그대로 보여준다. 날짜만 있는 행은 가장 늦은 시간대(AoE)의 그날 끝까지 "지나지 않음"으로 판단한다 | `src/domain/guideline.ts` | `guideline.test.ts` |
-| S4 | 즐겨찾기: 존재하는 학회만, 메모 200자, 생성 시각은 서버 시각, 수정은 메모만 | `src/domain/bookmark.ts`, `firestore.rules` | 단위 테스트 + 규칙 테스트 |
-| S5 | 저장이 끝난 뒤에만 화면을 바꾼다. 실패하면 오류 알림만 띄우고 상태를 바꾸지 않는다(실패를 성공처럼 표시하지 않음) | `BookmarkService` | `bookmarkService.test.ts` |
-| S6 | 동기화 데이터는 저장 전에 검증한다. 일시적인 다운로드 실패로 빠진 학회는 비활성화하지 않는다 | `ValidationChain.ts`, `staleConferences.ts` | `validationChain.test.ts` |
+구현하면서 지키기로 정한 규칙은 다음과 같다.
+
+**S1. D-day는 선택한 시간대의 날짜를 기준으로 센다.** 마감 시각은 UTC로 저장한다. AoE, UTC-7, UTC+5:30처럼 출처마다 다른 표기를 모두 해석할 수 있게 했다. 같은 순간이라도 KST로는 D-1이고 AoE로는 D-Day일 수 있어서, 시간대를 바꾸면 D-day도 같이 바뀐다. 마감 시각 정각까지는 아직 마감되지 않은 것으로 본다. (`src/domain/deadline.ts`, 테스트 50개)
+
+**S2. 마감이 발표되지 않았으면 지난 회차로 추정하고 `(est.)`로 표시한다.** 2월 29일처럼 다음 해에 없는 날짜는 2월 28일로 맞춘다. 공식 마감이 나오면 다음 동기화 때 실제 값으로 바뀐다. (`scripts/sync/adapters/CcfddlAdapter.ts`)
+
+**S3. 공식 일정표에 없는 내용은 만들어 넣지 않는다.** 시각까지 적힌 일정만 시각으로 바꾸고, 날짜만 있으면 날짜만, "TBA"처럼 정해지지 않은 건 원문 그대로 보여 준다. 날짜만 있는 일정은 그날이 AoE 기준으로 끝날 때까지 지나지 않은 것으로 본다. (`src/domain/guideline.ts`)
+
+**S4. 즐겨찾기 조건은 앱과 서버 규칙 양쪽에서 검사한다.** 있는 학회만, 메모 200자 이하, 생성 시각은 서버 시각, 수정은 메모만 가능하다.
+
+**S5. 저장이 끝난 다음에 화면을 바꾼다.** 저장에 실패하면 오류 알림만 띄우고 화면 상태는 그대로 둔다. 실패했는데 성공한 것처럼 보이면 안 된다고 생각했다. (`BookmarkService`)
+
+**S6. 동기화 데이터는 저장 전에 검사하고, 다운로드에 실패한 학회는 건드리지 않는다.** (`ValidationChain.ts`, `staleConferences.ts`)
 
 ---
 
-## 03 디자인 패턴 적용
+## 03 디자인 패턴
 
-### 적용 목록 (10종)
+### 적용한 패턴
 
-| # | 패턴 | 적용 기능 | 위치 (파일 · 클래스/함수) |
+모두 10가지 패턴을 적용했다.
+
+| # | 패턴 | 어디에 썼는지 | 주요 파일 |
 |---|---|---|---|
-| 1 | Adapter | 데이터 출처 형식 통일, Firebase 인증 | `scripts/sync/adapters/CcfddlAdapter.ts`·`GuidelineAdapter.ts`·`OverrideAdapter.ts`, `src/infra/auth/FirebaseAuthAdapter.ts` |
-| 2 | Template Method | 동기화 처리 순서 | `scripts/sync/SourceJob.ts` `run()` / `sources/*Source.ts` |
-| 3 | Strategy | 정렬 기준, 시간대 표시 | `src/domain/conferenceList.ts` `ConferenceSortStrategy`, `TimeDisplayStrategy` |
-| 4 | Repository | 화면과 Firestore 분리 | `src/data/ConferenceRepository.ts`·`BookmarkRepository.ts`, `data/firestore/*`, `data/memory/InMemoryBookmarkRepository.ts` |
-| 5 | Observer | 저장 결과 알림, 목록 상태 갱신 | `src/infra/events/EventBus.ts`, `src/services/events.ts`, `ui/components/ToastHost.tsx`, `ui/hooks/useBookmarks.ts` |
-| 6 | Command | 즐겨찾기 변경과 실행 취소 | `src/services/bookmarks/commands.ts` `AddBookmarkCommand`·`RemoveBookmarkCommand`·`UpdateMemoCommand`·`CommandHistory` |
-| 7 | Facade | 즐겨찾기 기능 단일 진입점 | `src/services/bookmarks/BookmarkService.ts` |
-| 8 | Decorator | 학회 데이터 캐시 | `src/data/decorators/CachedConferenceRepository.ts`, 조립 `src/main.tsx` |
-| 9 | Composite | 필터 조건 조합 | `src/domain/filters.ts` `ConferenceSpec`, `AllOf`·`AnyOf`, Leaf 4종 |
-| 10 | Chain of Responsibility | 동기화 데이터 최종 검증 | `scripts/sync/validation/ValidationChain.ts` |
+| 1 | Adapter | 데이터 출처 형식 통일, Firebase 인증 | `scripts/sync/adapters/`, `src/infra/auth/FirebaseAuthAdapter.ts` |
+| 2 | Template Method | 동기화 처리 순서 | `scripts/sync/SourceJob.ts` |
+| 3 | Strategy | 정렬 기준, 시간대 표시 | `src/domain/conferenceList.ts` |
+| 4 | Repository | 화면과 Firestore 분리 | `src/data/` |
+| 5 | Observer | 저장 결과 알림, 목록 갱신 | `src/infra/events/EventBus.ts` |
+| 6 | Command | 즐겨찾기 변경과 Undo | `src/services/bookmarks/commands.ts` |
+| 7 | Facade | 즐겨찾기 기능 진입점 | `src/services/bookmarks/BookmarkService.ts` |
+| 8 | Decorator | 학회 데이터 캐시 | `src/data/decorators/CachedConferenceRepository.ts` |
+| 9 | Composite | 필터 조건 조합 | `src/domain/filters.ts` |
+| 10 | Chain of Responsibility | 동기화 데이터 검증 | `scripts/sync/validation/ValidationChain.ts` |
 
-**전·후 비교 방법:** 패턴 5~10은 기능을 먼저 구현한 뒤 리팩터링으로 적용했다. 적용 전 상태에 태그 `before-patterns`를 붙였다. 패턴 1~4는 데이터 출처·화면이 늘어날 것을 예상해 설계 단계부터 넣었다. 이 네 패턴의 효과는 실제로 기능이 추가된 PR에서 기존 코드를 얼마나 덜 고쳤는지로 보인다.
+1번부터 4번은 처음 설계할 때부터 넣었다. 데이터 출처와 화면이 앞으로 늘어날 것이 보였기 때문이다. 5번부터 10번은 기능을 먼저 만든 뒤 리팩터링하면서 적용했다. 리팩터링 전 상태에 `before-patterns` 태그를 붙여 두었으므로, 아래 명령으로 바뀐 코드를 비교할 수 있다.
 
 ```bash
-git diff before-patterns main -- src scripts   # 패턴 5~10 적용 전·후 코드 비교
+git diff before-patterns main -- src scripts
 ```
 
----
+### 1. Adapter
 
-### 3.1 Adapter
+학회 정보를 가져오는 곳은 세 군데다. ccf-deadlines의 YAML 파일, 내가 직접 정리한 규정 파일, 공개 데이터가 틀렸을 때 고쳐 넣는 보정 파일이다. 세 파일은 형식이 전부 다르다. ccf-deadlines는 한 파일에 여러 해가 들어 있고, 마감이 없으면 `'TBD'`라는 문자열을 넣는다. NeurIPS를 `nips`라고 부르기도 한다.
 
-**문제.** 학회 정보 출처가 세 가지이고 형식이 모두 다르다. ccf-deadlines YAML(시리즈마다 여러 해, `deadline`·`decision_deadline` 키, `'TBD'` 문자열, 학회 ID `nips`), 직접 쓰는 규정 파일, 수동 보정 파일이다. Firebase Auth도 자기 `User` 타입과 `auth/invalid-credential` 같은 오류 코드를 쓴다. 이 형식이 화면까지 새어 나오면 출처가 바뀔 때마다 화면을 고쳐야 한다.
+이런 차이를 화면이나 동기화 흐름에서 처리하면 출처가 바뀔 때마다 여러 곳을 고쳐야 한다. 그래서 출처마다 어댑터를 하나씩 두고, 모두 앱 공통 형식인 `ConferencePatch`로 바꾸게 했다. 시간대 변환, `'TBD'` 처리, 학회 이름 통일 같은 일은 전부 어댑터 안에서 끝난다.
 
-**선택 이유.** 바깥 형식(Adaptee)을 앱 공통 형식(Target)으로 바꾸는 책임을 한곳에 모은다. 대안인 "화면에서 출처별로 분기"는 출처가 늘 때마다 모든 화면을 고쳐야 한다.
+Firebase 인증에도 같은 방법을 썼다. `FirebaseAuthAdapter`가 Firebase의 오류 코드를 앱의 `AuthError`로 바꾼다. 이때 "없는 계정"과 "틀린 비밀번호"를 같은 문구로 합쳐서, 로그인 화면에서 어떤 이메일이 가입되어 있는지 알 수 없게 했다.
 
 ```mermaid
 classDiagram
@@ -223,19 +234,13 @@ classDiagram
   AuthService <|.. FirebaseAuthAdapter
 ```
 
-**핵심 코드.** `CcfddlAdapter.adapt()`는 최신 회차 선택, 마감 키 → `DeadlineType`, "로컬 시각 + 시간대" → UTC, `'TBD'` → `null`, `nips` → `neurips` 변환을 한다. `FirebaseAuthAdapter`는 Firebase 오류 코드를 한국어·영어 안내가 붙은 `AuthError`로 바꾼다. 이때 "없는 계정"과 "틀린 비밀번호"를 같은 코드로 합쳐 계정 존재 여부가 드러나지 않게 했다.
+효과는 PR #9에서 확인할 수 있었다. 규정 파일이라는 새 출처를 추가할 때 `GuidelineAdapter`만 새로 만들었고 다른 코드는 고치지 않았다. `sync.test.ts`는 실제 ccf-deadlines 형식으로 만든 예제로 변환 결과를 확인하고, `auth.test.ts`는 오류 코드 변환을 확인한다.
 
-**효과·검증.** PR #9에서 규정 파일이라는 새 출처를 추가할 때 `GuidelineAdapter`만 새로 만들었고, 화면·파이프라인 코드는 고치지 않았다. `sync.test.ts`는 실제 ccf 형식 예제로 시간대·TBD·라운드 변환을 검증한다. `auth.test.ts`는 오류 코드 변환을 검증한다.
+출처 형식이 갑자기 바뀌면 어댑터가 오류를 낸다. 그 학회는 경고를 남기고 건너뛰도록 했지만, 결국 사람이 어댑터를 고쳐야 한다.
 
-**한계.** 출처 형식이 바뀌면 Adapter가 예외를 던진다. 그 학회는 경고와 함께 건너뛰고, 사람이 Adapter를 고쳐야 한다.
+### 2. Template Method
 
----
-
-### 3.2 Template Method
-
-**문제.** 출처마다 "받기 → 나누기 → 변환 → 검증" 순서와 오류 처리(한 학회가 실패해도 나머지는 계속)가 똑같이 필요하다. 출처마다 이 흐름을 따로 쓰면 오류 처리가 출처마다 달라진다.
-
-**선택 이유.** 순서와 오류 처리는 부모 클래스에 고정하고, 출처마다 다른 단계만 자식이 구현한다. 대안인 "출처마다 독립 함수"는 중복이 생기고, 실패 처리 규칙이 어긋나기 쉽다.
+출처가 무엇이든 동기화는 받기, 나누기, 변환, 검사 순서로 진행된다. 한 학회에서 오류가 나도 나머지 학회는 계속 처리해야 한다는 점도 같다. 이 흐름을 출처마다 따로 짜면 오류 처리 방식이 조금씩 달라질 수 있어서, 순서와 오류 처리는 부모 클래스 `SourceJob`에 두고 출처마다 다른 단계만 자식 클래스가 채우게 했다.
 
 ```mermaid
 classDiagram
@@ -251,17 +256,11 @@ classDiagram
   SourceJob <|-- OverrideSource
 ```
 
-**핵심 코드.** `SourceJob.run()`은 항목마다 `transform`을 `try/catch`로 감싼다. 실패하면 `warn()`으로 기록하고 다음 항목으로 넘어간다. `CcfddlSource.fetch`는 학회 20개 파일을 받는데, 한도 없는 주소가 막히면 GitHub API로 재시도한다.
+`SourceJob.run()`은 항목 하나하나를 `try/catch`로 감싸서, 실패한 항목은 경고로 남기고 다음으로 넘어간다. 규정 출처를 추가할 때 `GuidelineSource`는 세 단계만 구현하면 됐다. 테스트에서는 학회 하나의 다운로드를 일부러 실패시키고 다른 하나는 변환을 실패시켜 본다. 이때 나머지 두 학회는 정상 처리되고 경고가 두 개 남는지 확인한다.
 
-**효과·검증.** 규정 출처(PR #9)를 추가할 때 `GuidelineSource`가 단계 3개만 구현했다. 테스트는 "한 학회 다운로드 실패, 다른 학회 변환 실패에도 나머지 2개가 처리되고 경고 2개가 남는지"를 확인한다(`sync.test.ts`).
+### 3. Strategy
 
----
-
-### 3.3 Strategy
-
-**문제.** 목록 정렬 기준(마감 임박·이름·분야)과 시간 표시 방식(KST·AoE)을 사용자가 고른다. 목록 컴포넌트 안에서 `if (sort === ...)`로 나누면, 기준이 늘 때마다 컴포넌트를 고쳐야 한다.
-
-**선택 이유.** 비교·표시 방법을 객체로 만들어 화면은 "어떤 전략을 쓸지"만 고르게 했다.
+정렬 기준과 시간 표시 방식은 사용자가 고른다. 목록 컴포넌트 안에서 `if (sort === ...)`로 나누면 기준이 하나 늘 때마다 컴포넌트를 고쳐야 한다. 그래서 정렬 방법과 표시 방법을 각각 객체로 만들고, 화면은 어떤 객체를 쓸지만 고르게 했다.
 
 ```mermaid
 classDiagram
@@ -282,17 +281,13 @@ classDiagram
   ConferenceListPage --> TimeDisplayStrategy
 ```
 
-**핵심 규칙.** "마감 임박순"은 남은 마감(예상 포함) → 미정 → 지난 마감(최근 순)으로 정렬한다. 라운드가 여러 개면 다음 라운드를 기준으로 한다.
+마감 임박순은 생각보다 규칙이 많았다. 남은 마감(예상 포함)을 먼저, 날짜 미정을 그다음, 이미 지난 마감은 최근 것부터 맨 뒤에 둔다. 라운드가 여러 개인 학회는 다음 라운드 마감을 기준으로 한다.
 
-**효과·검증.** 일정표(PR #10)를 만들 때 시간 표시를 새로 짜지 않고 같은 `TimeDisplayStrategy`를 넘겨 KST/AoE 전환이 일정표에도 바로 적용됐다. `conferenceList.test.ts`가 세 정렬 결과와 시간대별 표시를 검증한다.
+이 패턴이 도움이 된 건 공식 일정표를 만들 때였다(PR #10). 일정표의 시간 표시를 새로 만들지 않고 목록에서 쓰던 `TimeDisplayStrategy`를 그대로 넘겼더니 KST/AoE 전환이 일정표에도 바로 적용됐다.
 
----
+### 4. Repository
 
-### 3.4 Repository
-
-**문제.** 화면이 Firestore를 직접 부르면 저장 방식이 화면 곳곳에 퍼지고, Firebase 없이 규칙을 테스트할 수 없다.
-
-**선택 이유.** 데이터 접근을 인터페이스 뒤에 숨긴다. 구현체는 `main.tsx`에서만 고른다.
+화면에서 Firestore를 직접 부르면 저장 방식이 코드 곳곳에 퍼지고, Firebase 없이는 테스트도 할 수 없다. 그래서 데이터 접근은 `BookmarkRepository`, `ConferenceRepository` 인터페이스를 통해서만 하도록 했다. Firestore의 `Timestamp`를 `Date`로 바꾸는 것 같은 일도 저장소 구현 안에서만 한다.
 
 ```mermaid
 classDiagram
@@ -311,15 +306,13 @@ classDiagram
   BookmarkService --> BookmarkRepository
 ```
 
-**효과·검증.** `InMemoryBookmarkRepository`(실패 주입 기능 포함)로 바꿔 끼워 `BookmarkService`를 Firebase 없이 테스트한다(`bookmarkService.test.ts` 12개). 아래 Decorator도 같은 인터페이스 덕분에 가능했다. Firestore의 `Timestamp` → `Date` 변환은 저장소 구현 안에만 있다.
+테스트에서는 `InMemoryBookmarkRepository`를 대신 넣는다. 이 구현에는 다음 요청을 일부러 실패시키는 기능도 있어서 저장 실패 상황까지 Firebase 없이 테스트할 수 있다(`bookmarkService.test.ts`). 뒤에 나오는 Decorator도 이 인터페이스가 있어서 쉽게 붙일 수 있었다.
 
----
+### 5. Observer
 
-### 3.5 Observer
+리팩터링 전에는 `useBookmarks` 훅이 저장한 다음 목록 상태를 직접 바꾸고 오류 메시지도 직접 관리했다. 그런데 알림을 띄우고, Undo 결과를 목록에 반영하는 등 저장 결과에 반응해야 하는 곳이 늘어나면서 훅이 그걸 전부 알아야 했다.
 
-**문제(개선 전).** `useBookmarks` 훅이 저장 후 목록 상태를 직접 바꾸고 오류 메시지 상태도 직접 관리했다. 알림, 목록 갱신, 실행 취소 결과 반영처럼 "저장 결과에 반응하는 곳"이 늘수록 훅이 모든 반응을 알아야 했다.
-
-**선택 이유.** 발행자(서비스)는 이벤트만 보내고, 관심 있는 화면 요소가 각자 구독한다. React Context나 전역 상태 라이브러리도 대안이지만, 패턴의 역할(Subject·Observer)이 코드에 드러나도록 이벤트 버스를 직접 구현했다.
+그래서 이벤트 버스를 만들었다. 서비스는 "즐겨찾기가 바뀌었다", "알림을 띄워라" 같은 이벤트만 보내고, 목록 훅과 알림 컴포넌트가 각자 필요한 이벤트를 구독한다. React Context나 상태 관리 라이브러리로도 할 수 있었지만, 과제에서 패턴의 구조가 코드에 보이는 것이 중요하다고 생각해 직접 구현했다.
 
 ```mermaid
 classDiagram
@@ -329,19 +322,13 @@ classDiagram
   ToastHost ..> EventBus : subscribe('toast')
 ```
 
-**핵심 코드.** `EventBus.publish`는 구독자 하나가 예외를 던져도 다른 구독자에게 계속 전달한다. 구독 해제 함수를 돌려줘 React `useEffect` 정리에 그대로 쓴다.
+바꾼 뒤에는 Undo처럼 훅을 거치지 않은 변경도 이벤트를 통해 목록에 자동으로 반영된다. 알림 컴포넌트는 누가 알림을 보냈는지 몰라도 된다. 구독자 하나에서 오류가 나도 다른 구독자에게는 계속 전달되게 했고, 이 부분은 테스트로 확인했다.
 
-**전·후.** 개선 후에는 실행 취소처럼 훅을 거치지 않은 변경도 `bookmark.changed` 이벤트로 목록에 자동 반영된다. 알림 UI(`ToastHost`)는 어떤 서비스가 보냈는지 모른다.
+### 6. Command
 
-**검증.** 다수 구독자 전달, 구독 해제, 예외 격리 (`bookmarkService.test.ts`).
+즐겨찾기를 실수로 해제하면 거기 적어 둔 메모까지 사라진다. 되돌리려면 무엇을 어떤 값에서 바꿨는지 알아야 하는데, 단순히 함수를 호출하는 방식으로는 그 정보가 남지 않는다. Undo할 때 서버에서 이전 값을 다시 읽어 오는 방법도 있지만, 이미 지운 메모는 서버에도 남아 있지 않아서 이 경우에는 쓸 수 없다.
 
----
-
-### 3.6 Command
-
-**문제.** 즐겨찾기를 실수로 해제하면 메모까지 사라진다. 되돌리려면 "무엇을, 어떤 값으로" 바꿨는지 기억해야 하는데, 함수 호출로는 이 정보가 남지 않는다.
-
-**선택 이유.** 요청을 객체로 만들어 실행에 필요한 정보와 되돌리는 데 필요한 이전 상태를 함께 보관한다. 대안인 "Undo 때 서버에서 이전 상태를 다시 조회"는 이미 지워진 메모를 복구할 수 없다.
+그래서 변경 하나하나를 명령 객체로 만들었다. 명령 객체는 실행에 필요한 정보와 함께 되돌릴 때 필요한 이전 상태도 갖고 있다. 해제 명령은 지우기 전의 메모를, 메모 수정 명령은 수정 전 메모를 기억한다.
 
 ```mermaid
 classDiagram
@@ -360,23 +347,19 @@ classDiagram
   Command --> BookmarkRepository : Receiver
 ```
 
-**핵심 규칙.** 실패한 명령은 이력에 넣지 않는다. 한 명령은 한 번만 되돌린다. 실패한 Undo는 이력에 남아 다시 시도할 수 있다. 이력은 최근 20개까지 보관한다.
+실패한 명령은 기록에 남기지 않고, 한 명령은 한 번만 되돌릴 수 있다. Undo 자체가 실패하면 기록에 남겨 두어서 다시 시도할 수 있다. 기록은 최근 20개까지만 보관한다.
 
-**검증.** 해제 → Undo로 메모 복구, 메모 수정 → Undo로 이전 메모 복원, 이력 한도, 실패 시 이력 미등록 (`bookmarkService.test.ts`).
+아쉬운 점도 있다. 해제를 되돌리면 즐겨찾기 생성 시각이 원래 시각이 아니라 되돌린 시각으로 바뀐다. 보안 규칙에서 생성 시각을 서버 시각으로만 허용하기 때문이다.
 
-**한계.** 해제를 Undo하면 즐겨찾기 생성 시각은 새 시각이 된다. 보안 규칙이 `createdAt == request.time`을 요구하기 때문이다. 이력은 새로고침하면 사라진다.
+### 7. Facade
 
----
+리팩터링 전에는 `useBookmarks` 훅 하나가 메모 검사, 저장 요청, 화면 상태, 오류 메시지를 모두 처리했다. React 화면이 있어야만 이 흐름을 테스트할 수 있었다.
 
-### 3.7 Facade
-
-**문제(개선 전).** `useBookmarks` 훅 하나가 입력 검사(`validateMemo`), 저장 요청(Repository), 화면 상태 갱신, 오류 메시지를 모두 처리했다. 이 흐름은 React 없이 테스트할 수 없었다.
-
-**선택 이유.** 하위 요소(검증, 명령 생성, 이력, 저장소, 이벤트 버스)의 협력을 한 클래스가 조율하고, 화면에는 단순한 메서드 3개(`toggle`, `saveMemo`, `undo`)만 보인다.
+지금은 `BookmarkService`가 그 일을 맡는다. 화면에서는 `toggle`, `saveMemo`, `undo` 세 메서드만 부르고, 검사, 명령 생성, 기록, 저장, 이벤트 발행은 서비스 안에서 처리한다.
 
 ```mermaid
 flowchart LR
-  UI[useBookmarks / 카드] -->|toggle · saveMemo · undo| F[BookmarkService]
+  UI[useBookmarks, 카드] -->|toggle, saveMemo, undo| F[BookmarkService]
   F --> V[validateMemo]
   F --> C[Command 생성]
   F --> H[CommandHistory]
@@ -384,17 +367,17 @@ flowchart LR
   F --> E[EventBus]
 ```
 
-**전·후 코드 크기.** 개선 후 `useBookmarks`에는 화면 전용 상태(불러오기 상태, 저장 중 표시)만 남았다. 흐름 규칙("바뀌지 않은 메모는 저장하지 않음", "입력 오류면 저장 요청을 보내지 않음", "메모 저장 실패는 화면이 직접 표시")은 서비스에서 단위 테스트한다.
+훅에는 불러오는 중인지, 저장 중인지 같은 화면 상태만 남았다. "메모가 바뀌지 않았으면 저장하지 않는다", "입력이 잘못되면 저장 요청을 보내지 않는다" 같은 규칙은 이제 서비스 단위 테스트로 확인한다.
 
-**검증.** `bookmarkService.test.ts` 8개 시나리오 (성공, 실패, 입력 오류, 변경 없음, Undo 성공·실패).
+### 8. Decorator
 
----
+학회 데이터는 일주일에 한 번만 바뀐다. 그런데 목록 화면에 들어올 때마다 Firestore에서 학회 문서 20개를 매번 새로 읽고 있었다. 무료 요금제의 읽기 한도도 아깝고 첫 화면도 느렸다.
 
-### 3.8 Decorator
+Firestore 저장소 안에 캐시 코드를 넣을 수도 있었지만, 그러면 저장 방식과 캐시 정책이 한 클래스에 섞인다. 그래서 같은 인터페이스를 구현하는 `CachedConferenceRepository`를 만들어 기존 저장소를 감쌌다. 기존 코드에서 바뀐 건 `main.tsx`의 한 줄이다.
 
-**문제(개선 전).** 학회 데이터는 주 1회만 바뀌는데, 목록 화면에 들어올 때마다 Firestore 문서 20개를 다시 읽었다. 무료 요금제의 읽기 한도를 소모하고 첫 화면도 느렸다.
-
-**선택 이유.** 기존 저장소와 같은 인터페이스를 구현하는 감싸개로 캐시 기능을 더한다. Firestore 구현과 화면 코드를 고치지 않는다. 대안인 "Firestore 저장소 안에 캐시 코드 추가"는 저장 방식과 캐시 정책이 한 클래스에 섞이고, 캐시만 따로 테스트하기 어렵다.
+```ts
+conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage()),
+```
 
 ```mermaid
 classDiagram
@@ -407,24 +390,17 @@ classDiagram
   CachedConferenceRepository o-- ConferenceRepository : inner
 ```
 
-```ts
-// src/main.tsx — 바뀐 곳은 이 한 줄뿐
-conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage()),
+캐시는 메모리, localStorage, Firestore 순서로 찾고 1시간이 지나면 새로 읽는다. 같은 시간에 요청이 여러 번 와도 실제로는 한 번만 읽는다. 저장된 캐시가 깨져 있으면 무시하고, 읽기에 실패한 결과는 캐시하지 않는다(`cachedRepository.test.ts`). 대신 1시간 동안은 새로 동기화된 내용이 늦게 보인다.
+
+### 9. Composite
+
+처음에는 `matchesFilter` 함수 하나에 분야, 검색어, 마감 남은 것만, 즐겨찾기만 보기 조건이 `if`문으로 줄줄이 이어져 있었다. 필터를 추가할 때마다 이 함수를 고쳐야 했고, "분야는 여러 개 중 하나, 그리고 검색어도 맞아야 한다" 같은 조합 규칙이 코드 속에 숨어 있었다.
+
+그래서 조건 하나와 조건 묶음을 같은 인터페이스로 만들고 트리처럼 조합하게 바꿨다. 예를 들어 "Vision 또는 AI/ML 분야에서 'seoul'이 들어가고 마감이 남은 학회"는 아래처럼 표현된다.
+
 ```
-
-**동작.** 메모리 → localStorage → 안쪽 저장소 순서로 찾고 TTL은 1시간이다. 동시 요청은 한 번만 읽는다. 손상된 캐시는 무시하고, 읽기 실패는 캐시하지 않는다.
-
-**검증.** `cachedRepository.test.ts` 6개 (TTL, 새로고침 후 Date 복원, 동시 요청, 손상 캐시, 실패 후 재시도, invalidate).
-
-**한계.** TTL 동안은 새 동기화 결과가 늦게 보인다.
-
----
-
-### 3.9 Composite
-
-**문제(개선 전).** `matchesFilter` 함수 안에서 필터 종류(분야, 검색, 마감 남음, 즐겨찾기)마다 `if`가 이어졌다. 필터를 추가할 때마다 이 함수를 고쳐야 했고, "분야 중 하나 AND 검색어" 같은 조합 규칙이 코드에 숨어 있었다.
-
-**선택 이유.** 조건 하나(Leaf)와 조건 묶음(AllOf·AnyOf)을 같은 인터페이스로 다뤄 트리로 조합한다.
+AllOf[ AnyOf[FieldIs(vision), FieldIs(ml)], TextMatches('seoul'), HasOpenDeadline ]
+```
 
 ```mermaid
 classDiagram
@@ -442,172 +418,168 @@ classDiagram
   AnyOf o-- ConferenceSpec : children
 ```
 
-예: 화면 필터 "Vision 또는 AI/ML, 'seoul' 검색, 마감 남은 것만"은
-`AllOf[ AnyOf[FieldIs(vision), FieldIs(ml)], TextMatches('seoul'), HasOpenDeadline ]`가 된다.
+조건마다 `describe()`가 있어서, 지금 적용된 필터를 목록 위에 문장으로 보여 줄 수 있었다. 테스트에서는 연도 조건(`YearIs`)을 새로 만들어 끼워 보고, 기존 코드를 고치지 않아도 조합되는 것을 확인했다.
 
-**효과.** `describe()`로 조건 트리를 사람이 읽는 문구로 바꿔 목록 위에 현재 필터를 표시한다(예: `Vision or AI/ML · "seoul" · open deadlines`).
+### 10. Chain of Responsibility
 
-**검증.** `conferenceList.test.ts`: 중첩 조합, 빈 Composite, 설명 문구. 테스트 안에서 새 Leaf(`YearIs`)를 정의해 기존 코드 수정 없이 조합되는 것도 확인했다.
+동기화한 데이터를 저장하기 전에 마지막으로 검사하는 `validateConference` 함수도 `if`문이 길게 이어져 있었다. 검사를 추가하거나 순서를 바꾸기 불편했고, 필수 항목이 빠진 데이터에도 나머지 검사가 다 실행됐다.
 
----
-
-### 3.10 Chain of Responsibility
-
-**문제(개선 전).** 동기화의 최종 검증 `validateConference` 안에 `if` 문이 이어졌다. 검사를 추가하거나 순서를 바꾸기 어려웠고, 필수 항목이 없는 데이터에도 뒤 검사가 의미 없이 실행됐다.
-
-**선택 이유.** 검사 하나를 처리자 하나로 만들어 사슬로 잇는다. 처리자는 자기 검사를 하고, 다음 처리자에게 넘길지 스스로 정한다.
+검사 하나를 처리자 하나로 나누고 사슬처럼 이었다. 각 처리자는 자기 검사를 한 뒤 다음 처리자로 넘길지 정한다.
 
 ```mermaid
 flowchart LR
-  P[SyncPipeline] --> R[RequiredFields<br/>실패 시 중단]
-  R --> V[FieldValues] --> L[Link] --> D[Deadlines] --> G[Guideline]
+  P[SyncPipeline] --> R[필수 항목<br/>없으면 중단]
+  R --> V[값 형식] --> L[링크] --> D[마감] --> G[규정]
 ```
 
-**동작.** 필수 항목이 빠지면 `RequiredFields`에서 사슬을 멈춘다(`stopOnFailure`). 나머지 처리자는 문제를 기록하고 다음으로 넘겨 여러 문제를 한 번에 보고한다. 리팩터링하면서 검사 2개를 추가했다. 하나는 "예상 마감에 근거 회차 누락", 다른 하나는 "학회 연도보다 늦은 회차의 규정·일정표를 붙이는 실수"다.
+필수 항목이 없으면 첫 처리자에서 바로 멈춘다. 나머지 처리자는 문제를 기록만 하고 다음으로 넘겨서 여러 문제를 한 번에 볼 수 있다. 구조를 바꾼 뒤 검사 두 개를 쉽게 더할 수 있었다. 예상 마감인데 근거 회차가 빠진 경우와, 학회 연도보다 나중 회차의 규정이 잘못 붙은 경우다.
 
-**검증.** `validationChain.test.ts`: 정상 통과, 필수 누락 시 중단, 여러 문제 동시 보고, 새 처리자를 끼운 사용자 정의 체인.
+### 패턴을 쓰고 나서 느낀 점
 
----
-
-### 패턴 적용으로 복잡해진 부분
-
-- 파일·클래스 수가 늘어, 처음 읽는 사람은 `main.tsx`(조립 지점)부터 따라가야 흐름이 보인다.
-- 즐겨찾기 한 번에 Service → Command → History → Repository → EventBus를 거친다. 기능 대비 단계가 많다. 대신 각 단계를 따로 테스트할 수 있게 됐다.
+파일과 클래스가 많이 늘었다. 처음 코드를 보는 사람은 `main.tsx`부터 따라가야 전체 흐름이 보인다. 즐겨찾기 버튼 하나를 눌러도 서비스, 명령, 기록, 저장소, 이벤트 버스를 차례로 거치니 기능에 비해 단계가 많은 편이다. 대신 단계마다 따로 테스트할 수 있게 됐고, 실제로 규정 출처나 일정표를 추가할 때 기존 코드를 거의 건드리지 않아도 됐다.
 
 ---
 
 ## 04 검증 결과
 
-### 자동화 테스트 (GitHub Actions에서 매 PR마다 실행)
+### 자동 테스트
 
-| 테스트 파일 | 개수 | 검증 내용 |
+PR을 올릴 때마다 GitHub Actions에서 린트, 타입 검사, 단위 테스트, 빌드, 보안 규칙 테스트를 실행했다.
+
+| 테스트 파일 | 개수 | 확인하는 내용 |
 |---|---|---|
-| `deadline.test.ts` | 50 | 시간대 해석(AoE, UTC±H, UTC+5:30, 유니코드 마이너스), UTC 변환(실제 CVPR·ICRA·RSS 마감값), 잘못된 날짜 거절(2/30, TBD), KST/AoE별 D-day 차이, 연도 경계, 마감 정각 판단, 윤년 보정 |
-| `guideline.test.ts` | 27 | 페이지 규정 표시, 일정표 변환(시각 있는 행만 UTC), 행별 시간대, 잘못된 값 거절, 지난/다음 일정 판단, **실제 `seed/guidelines.yml` 전체 검증**(20개 학회, 날짜순) |
-| `sync.test.ts` | 21 | ccf 형식 변환, 최신 회차 선택, TBD, 라운드, 예상 마감, 소스 우선순위 병합, 다운로드 재시도, 부분 실패 |
-| `auth.test.ts` | 20 | Firebase 오류 코드 변환, 입력 검사(이메일 형식, 비밀번호 6자, 확인 불일치) |
-| `conferenceList.test.ts` | 16 | 정렬 전략 3종, 필터 조합(Composite), 즐겨찾기 필터, 메모 길이 |
-| `bookmarkService.test.ts` | 12 | 이벤트 버스, 명령 이력, 서비스 성공·실패·Undo |
-| `validationChain.test.ts` | 8 | 검증 체인, 예전 회차 비활성화 대상 |
-| `cachedRepository.test.ts` | 6 | 캐시 TTL·복원·동시 요청·실패 |
-| **합계** | **160** | 모두 통과 |
+| `deadline.test.ts` | 50 | 시간대 해석, 실제 CVPR, ICRA, RSS 마감값 변환, 잘못된 날짜 거절, KST와 AoE의 D-day 차이, 연도 경계, 윤년 |
+| `guideline.test.ts` | 27 | 페이지 규정 표시, 일정표 변환, 지난 일정과 다음 일정 판단, 실제 `seed/guidelines.yml` 전체 검사 |
+| `sync.test.ts` | 21 | ccf 형식 변환, 최신 회차 선택, TBD, 예상 마감, 출처 우선순위, 다운로드 재시도, 일부 실패 |
+| `auth.test.ts` | 20 | Firebase 오류 코드 변환, 이메일 형식, 비밀번호 6자, 비밀번호 확인 |
+| `conferenceList.test.ts` | 16 | 정렬 3가지, 필터 조합, 즐겨찾기 필터 |
+| `bookmarkService.test.ts` | 12 | 이벤트 버스, 명령 기록, 저장 성공과 실패, Undo |
+| `validationChain.test.ts` | 8 | 검증 사슬, 비활성화 대상 판단 |
+| `cachedRepository.test.ts` | 6 | 캐시 만료, 새로고침 후 복원, 동시 요청, 실패 |
+| 합계 | 160 | 모두 통과 |
 
-### Firestore 권한 검증 (에뮬레이터 + 실제 `firestore.rules`, 17개 모두 통과)
+### 보안 규칙 테스트
 
-`npm run test:rules`는 Firestore 에뮬레이터에 실제 규칙을 올리고 같은 요청을 세 사용자로 보낸다.
+`npm run test:rules`는 Firestore 에뮬레이터에 실제 `firestore.rules`를 올리고, 로그인 안 한 사용자, alice, bob 세 사람으로 요청을 보내 본다. 17개 모두 통과했다.
 
-| 준비 상태 | 수행 동작 | 예상 결과 | 실제 결과 |
+| 준비 | 해 본 것 | 예상 | 결과 |
 |---|---|---|---|
-| 학회 `rss27`, alice 의 즐겨찾기(메모 "grasping") | 비로그인으로 학회 읽기 | 거절 | 거절 ✅ |
-| 〃 | alice·bob 으로 학회 읽기 | 허용 | 허용 ✅ |
-| 〃 | alice 로 학회 생성·수정·삭제 | 거절 | 거절 ✅ |
-| 〃 | alice 로 본인 프로필 읽기·쓰기 | 허용 | 허용 ✅ |
-| 〃 | bob 으로 alice 프로필 읽기·쓰기 | 거절 | 거절 ✅ |
-| 학회 `icml27` 존재 | alice 로 즐겨찾기 생성 | 허용 | 허용 ✅ |
-| 〃 | 없는 학회 / 추가 필드 / 임의 생성 시각으로 생성 | 거절 | 거절 ✅ |
-| alice 즐겨찾기 | alice 로 메모 200자 수정 | 허용 | 허용 ✅ |
-| 〃 | 201자 / 숫자 메모 / createdAt 변경 | 거절 | 거절 ✅ |
-| 〃 | **bob 으로 alice 즐겨찾기 읽기·목록·수정·삭제·덮어쓰기** | 거절, 원래 메모 유지 | 모두 거절, 메모 "grasping" 유지 ✅ |
-| 〃 | 비로그인으로 읽기·쓰기 | 거절 | 거절 ✅ |
-| — | 규칙에 없는 경로 읽기·쓰기 | 거절 | 거절 ✅ |
+| 학회 `rss27`, alice의 즐겨찾기(메모 "grasping") | 로그인 없이 학회 읽기 | 거절 | 거절 |
+| 위와 같음 | alice, bob으로 학회 읽기 | 허용 | 허용 |
+| 위와 같음 | alice로 학회 생성, 수정, 삭제 | 거절 | 거절 |
+| 위와 같음 | alice가 자기 프로필 읽기, 쓰기 | 허용 | 허용 |
+| 위와 같음 | bob이 alice 프로필 읽기, 쓰기 | 거절 | 거절 |
+| 학회 `icml27` 있음 | alice가 즐겨찾기 생성 | 허용 | 허용 |
+| 위와 같음 | 없는 학회, 추가 필드, 임의 생성 시각으로 생성 | 거절 | 거절 |
+| alice 즐겨찾기 | alice가 메모를 200자로 수정 | 허용 | 허용 |
+| 위와 같음 | 201자 메모, 숫자 메모, 생성 시각 변경 | 거절 | 거절 |
+| 위와 같음 | bob이 alice 즐겨찾기 읽기, 목록, 수정, 삭제, 덮어쓰기 | 거절, 메모 유지 | 모두 거절, 메모 "grasping" 그대로 |
+| 위와 같음 | 로그인 없이 읽기, 쓰기 | 거절 | 거절 |
+| 없음 | 규칙에 없는 경로 읽기, 쓰기 | 거절 | 거절 |
 
-**테스트가 실제로 규칙을 검사하는지 확인했다.** 즐겨찾기 읽기 규칙을 일부러 "본인만" → "로그인 사용자 누구나"로 약화하자, "bob 이 alice 의 즐겨찾기를 읽을 수 없다" 테스트가 실패했다(17개 중 1개 실패). 확인 뒤 규칙은 원래대로 되돌렸다.
+테스트가 정말 규칙을 검사하고 있는지도 확인했다. 즐겨찾기 읽기 규칙을 일부러 "로그인한 사람 누구나"로 느슨하게 바꿔 봤다. 그러자 "bob은 alice의 즐겨찾기를 읽을 수 없다" 테스트가 실패했다. 확인한 뒤 규칙은 원래대로 돌려놓았다.
 
-### 실제 화면 확인
+### 직접 확인한 것
 
-| 상황 | 준비 상태 | 수행 동작 | 예상 결과 | 실제 결과 |
-|---|---|---|---|---|
-| 정상 흐름 (로컬) | 계정 생성 | 회원가입 → 로그인 | 학회 목록 화면으로 이동 | 일치 ✅ |
-| 정상 흐름 (GitHub Pages) | 기존 계정 | 외부 주소 접속 → 로그인 → 즐겨찾기 | 저장·표시 | 일치 ✅ |
-| 데이터 유지 | 즐겨찾기 | 새로고침 | ★ 유지 | 일치 ✅ |
-| 깊은 주소 직접 접속 (Pages) | — | `/before-aoe/login` 직접 요청 | 앱이 열림 | `404.html`로 앱 HTML 제공 확인 ✅ |
-| JCloud 배포 | 인스턴스 + nginx | `http://s.jedutools.io:22121/` 외부 접속 → 로그인 → 즐겨찾기 | 정상 동작 | 일치 ✅ |
-| 깊은 주소 직접 접속 (JCloud) | — | `/login`, 없는 경로 직접 요청 | 앱이 열림 | nginx `try_files`로 앱 HTML 제공(200) 확인 ✅ |
-| 비로그인 접근 (JCloud) | 로그아웃 상태 | 보호된 주소 `/` 접근 | 로그인 화면으로 이동 | 일치 ✅ |
-| 로그인 실패 (JCloud) | 계정 A | 틀린 비밀번호 | 오류 문구, 로그인 안 됨 | 일치 ✅ (오류 코드 변환은 단위 테스트로도 검증) |
-| 입력 오류 (JCloud) | — | 이메일 형식 아님·짧은 비밀번호로 가입 | 오류 문구, 가입 안 됨 | 일치 ✅ (입력 검사는 단위 테스트로도 검증) |
-| 재로그인 후 유지 (JCloud) | 계정 A, 즐겨찾기 2~3개 + 메모 1개 | 로그아웃 → 재로그인 | ★·메모 유지 | 일치 ✅ |
-| Undo 화면 확인 (JCloud) | 계정 A 즐겨찾기 | ★ 해제 → 알림의 Undo | ★ 복구 | 일치 ✅ (메모 복구까지는 서비스 단위 테스트로 검증) |
-| 다른 계정 실제 환경 (JCloud) | 계정 A 데이터 있음 | 계정 B 로그인 | 화면에 A의 ★·메모 없음 | 일치 ✅ (B가 A 문서를 직접 요청할 때 규칙이 거절하는 것은 에뮬레이터 테스트로 검증) |
+배포한 사이트에서 테스트 계정 두 개(A, B)로 직접 확인했다.
 
-### 발견하고 해결한 오류
-
-| 오류 | 원인 | 해결 | 근거 |
+| 확인한 것 | 한 일 | 기대한 결과 | 결과 |
 |---|---|---|---|
-| 동기화 중 다운로드가 한 번 실패한 학회가 앱에서 사라질 수 있음 | 이번 목록에 없는 학회를 모두 "예전 회차"로 보고 비활성화 | 같은 시리즈의 새 회차로 교체된 문서만 비활성화 | 커밋 `2948ee3`, 테스트 2개 |
-| 규정이 없는 학회 저장 시 Firestore 가 동기화 전체를 거부할 수 있음 | 병합 없는 `set()`에 `FieldValue.delete()` 사용 | 필드 생략 | 커밋 `2948ee3` |
-| CI 규칙 테스트 실패 (`Unterminated quoted string`) | npm 스크립트 등록 시 따옴표가 깨짐. Windows 에서는 통과, Linux 에서 문법 오류 | 스크립트 수정, `sh -n`으로 확인 | 커밋 `22bdd3c`, PR #12 |
-| 로컬 동기화 미리보기에서 일부 학회 누락 | GitHub API 비로그인 호출 한도(시간당 60회) 소진, 일부 네트워크에서 raw 주소 차단 | 한도 없는 주소 우선, 실패 시 API로 재시도. Actions 에서는 토큰으로 한도 확보 | 커밋 `d5af322` |
-| 테스트 기댓값 오류 (D-day 연도 경계) | 사람이 계산한 기댓값이 틀림(KST로는 이미 1/1) | 코드가 아닌 테스트 기댓값 수정, 경계 사례로 유지 | 커밋 `ef89f1e` |
+| 회원가입과 로그인 (로컬) | 새 계정으로 가입 후 로그인 | 목록 화면으로 이동 | 확인 |
+| GitHub Pages 배포 | 외부 주소로 접속해 로그인, 즐겨찾기 | 저장되고 표시됨 | 확인 |
+| 새로고침 | 즐겨찾기 후 새로고침 | 별이 그대로 | 확인 |
+| JCloud 배포 | `http://s.jedutools.io:22121/` 접속해 로그인, 즐겨찾기 | 정상 동작 | 확인 |
+| 하위 주소 직접 접속 | Pages의 `/before-aoe/login`, JCloud의 `/login`을 주소창에 직접 입력 | 앱이 열림 | 확인 |
+| 로그인 없이 접근 (JCloud) | 로그아웃 상태로 목록 주소 접속 | 로그인 화면으로 이동 | 확인 |
+| 틀린 비밀번호 (JCloud) | 계정 A에 틀린 비밀번호 입력 | 오류 문구, 로그인 안 됨 | 확인 |
+| 입력 오류 (JCloud) | 이메일 형식이 아닌 값, 짧은 비밀번호로 가입 | 오류 문구, 가입 안 됨 | 확인 |
+| 다시 로그인 (JCloud) | 계정 A로 즐겨찾기 2~3개와 메모 1개 저장 후 로그아웃, 재로그인 | 별과 메모가 그대로 | 확인 |
+| Undo (JCloud) | 별 해제 후 알림의 Undo | 별이 돌아옴 | 확인 |
+| 다른 계정 (JCloud) | 계정 B로 로그인 | A의 별과 메모가 안 보임 | 확인 |
 
-### 알려진 한계
+Undo로 메모까지 돌아오는지는 화면이 아니라 서비스 단위 테스트로 확인했다. 계정 B가 A의 문서를 직접 요청했을 때 거절되는지는 위의 보안 규칙 테스트로 확인했다.
 
-- 공개 데이터와 공식 홈페이지 값이 다를 수 있다(예: ICRA 2027 마감이 페이지 본문에서는 9/15, 일정표에서는 9/16). 공식 값을 `seed/overrides.yml`에 적으면 우선 적용되지만, 사람이 확인해야 한다.
-- Pacific Graphics 2026 일부 행처럼 공식 페이지가 날짜를 두 개씩 적은 경우, 어느 쪽이 맞는지 판단하지 않고 원문 그대로 둘 다 표시한다.
+### 만들면서 고친 문제
+
+**다운로드에 한 번 실패한 학회가 목록에서 사라질 수 있었다.** 동기화할 때 이번 목록에 없는 학회를 모두 예전 회차로 보고 비활성화했기 때문이다. 같은 학회의 새 회차로 바뀐 경우에만 비활성화하도록 고쳤다. (커밋 `2948ee3`)
+
+**규정이 없는 학회를 저장할 때 동기화 전체가 실패할 수 있었다.** 병합 옵션 없는 `set()`에 `FieldValue.delete()`를 넣은 게 원인이었다. 필드를 아예 빼는 방식으로 바꿨다. (커밋 `2948ee3`)
+
+**보안 규칙 테스트가 CI에서만 실패했다.** 내 컴퓨터(Windows)에서는 통과했는데 GitHub Actions(Linux)에서는 `Unterminated quoted string` 오류가 났다. npm 스크립트를 등록하는 과정에서 따옴표가 깨진 것이었다. 스크립트를 직접 고치고 `sh -n`으로 문법을 확인했다. (커밋 `22bdd3c`, PR #12)
+
+**로컬에서 동기화를 미리 돌리면 일부 학회가 빠졌다.** GitHub API를 로그인 없이 쓰면 시간당 60번까지만 호출할 수 있는데 그 한도를 넘었고, 일부 네트워크에서는 raw 주소가 막혀 있었다. 한도가 없는 주소를 먼저 쓰고 실패하면 API로 다시 시도하게 했다. GitHub Actions에서는 토큰을 써서 한도 문제가 없다. (커밋 `d5af322`)
+
+**D-day 테스트의 기댓값이 틀렸다.** 연말 경계 사례에서 내가 계산한 기댓값이 틀렸는데, KST로는 이미 1월 1일이었다. 코드는 맞았기 때문에 테스트 기댓값만 고치고 이 사례는 경계 테스트로 남겨 두었다. (커밋 `ef89f1e`)
+
+### 남은 한계
+
+공개 데이터와 공식 홈페이지 값이 다를 때가 있다. 예를 들어 ICRA 2027 마감은 홈페이지 본문에는 9월 15일, 일정표에는 9월 16일로 적혀 있다. 보정 파일(`seed/overrides.yml`)에 공식 값을 적으면 그 값이 우선 적용되지만, 어느 쪽이 맞는지는 사람이 확인해야 한다. Pacific Graphics 2026처럼 공식 페이지에 날짜가 두 개씩 적힌 경우에도 어느 쪽이 맞는지 판단하지 않고 둘 다 보여 준다.
 
 ---
 
-## 05 개발 과정·기여
+## 05 개발 과정
 
-### GitHub 작업 근거
+### GitHub 작업 이력
 
-모든 기능은 브랜치 → 커밋 → Pull Request → CI 통과 → 병합 순서로 진행했다.
+기능마다 브랜치를 만들고 Pull Request를 올렸다. CI가 통과한 것을 확인한 뒤 병합했다.
 
 | PR | 브랜치 | 내용 |
 |---|---|---|
-| #1 | `chore/project-setup` | Vite·React·TS 뼈대, CI |
-| #2 | `feat/deadline-domain` | 시간대 변환·D-day (S1) |
-| #3 | `feat/auth` | 로그인·회원가입·로그아웃 (Adapter) |
-| #4 | `feat/conference-sync` | 동기화 파이프라인 (Template Method, Adapter) |
-| #5 | `feat/estimated-deadlines` | 예상 마감 (S2) |
-| #6 | `feat/conference-list` | 학회 목록, 보안 규칙 (Strategy, Repository) |
-| #7 | `feat/english-ui` | 화면 문구 영어 통일 |
-| #8 | `feat/bookmarks` | 즐겨찾기·메모 CRUD |
+| #1 | `chore/project-setup` | 프로젝트 뼈대, CI |
+| #2 | `feat/deadline-domain` | 시간대 변환, D-day |
+| #3 | `feat/auth` | 로그인, 회원가입, 로그아웃 |
+| #4 | `feat/conference-sync` | 학회 데이터 동기화 |
+| #5 | `feat/estimated-deadlines` | 예상 마감 |
+| #6 | `feat/conference-list` | 학회 목록, 보안 규칙 |
+| #7 | `feat/english-ui` | 화면 문구 영어로 통일 |
+| #8 | `feat/bookmarks` | 즐겨찾기, 메모 |
 | #9 | `feat/guidelines` | 투고 규정 |
-| #10 | `feat/official-timelines` | 학회별 공식 일정표 원문 표시 (S3) |
-| #11 | `refactor/patterns` | 패턴 6종 리팩터링, 동기화 버그 수정 |
-| #12 | `test/firestore-rules` | 보안 규칙 자동 테스트, CI 수정 |
+| #10 | `feat/official-timelines` | 학회별 공식 일정표 |
+| #11 | `refactor/patterns` | 패턴 6개 리팩터링, 동기화 버그 수정 |
+| #12 | `test/firestore-rules` | 보안 규칙 테스트, CI 수정 |
 | #13 | `feat/github-pages` | GitHub Pages 자동 배포 |
-| #14 | `deploy/jcloud` | JCloud 배포 (nginx 설정, 배포 스크립트) |
+| #14 | `deploy/jcloud` | JCloud 배포 |
+| #15 | `docs/readme` | README 정리 (Issue #16) |
+| #19 | `docs/demo-video` | 시연 영상 링크 (Issue #17) |
 
-- **CI** (`.github/workflows/ci.yml`): lint, 타입 검사, 단위 테스트, 빌드 / Firestore 에뮬레이터 규칙 테스트(Java 21)
-- **동기화** (`sync.yml`): 매주 월요일 03:00 KST, 수동 실행 가능
-- **배포** (`deploy-pages.yml`): main 병합 시 GitHub Pages 배포
-- **JCloud 배포** (`deploy/deploy-jcloud.sh`): Ubuntu 24.04 인스턴스(micro)의 nginx 로 정적 배포. 빌드 → 업로드 → 폴더 한 번에 교체 → `nginx -t` 통과 시 reload. JCloud 가 내부 80 포트를 `s.jedutools.io:22121`, SSH(7777)를 `:12121`로 연결한다. Firebase 승인된 도메인에 `s.jedutools.io` 추가
-- **태그** `before-patterns`: 패턴 리팩터링 전 기준점
+GitHub Actions 워크플로는 세 개다. `ci.yml`은 PR마다 린트, 타입 검사, 테스트, 빌드, 보안 규칙 테스트를 돌린다. `sync.yml`은 매주 월요일 오전 3시(KST)에 학회 데이터를 갱신하고, 필요하면 직접 실행할 수도 있다. `deploy-pages.yml`은 main에 병합될 때마다 GitHub Pages에 배포한다.
 
-### 기여
+### 배포
 
-개인 프로젝트로 모든 결정과 결과물은 본인 책임이다.
+최종 배포는 JCloud에 했다. Ubuntu 24.04 인스턴스(micro)를 만들고 nginx를 설치해 빌드한 파일을 올렸다. JCloud는 인스턴스의 내부 포트를 공용 주소의 다른 포트로 연결해 주는데, 이 인스턴스는 웹(80번)이 `s.jedutools.io:22121`, SSH(7777번)가 `s.jedutools.io:12121`로 연결되어 있다.
 
-본인이 직접 한 일:
+React Router를 쓰기 때문에 `/login` 같은 주소로 바로 들어오면 nginx가 404를 낼 수 있다. 그래서 없는 경로는 `index.html`을 돌려주도록 `try_files`를 설정했다. 배포는 `deploy/deploy-jcloud.sh` 스크립트로 한다. 빌드한 파일을 올린 뒤 폴더를 한 번에 바꾸고, nginx 설정 검사가 통과하면 다시 불러온다. Firebase 로그인이 되도록 승인된 도메인에 `s.jedutools.io`를 추가했다.
 
-- **주제·범위:** 서비스 주제(학회 논문 마감 관리)와 대상 사용자(대학원생·연구자) 선정, 대상 학회 20개 선정
-- **기능 방향 결정:** 초기 시제품의 투고 계획 기능 제외, 미발표 마감을 지난 회차로 추정해 `(est.)`로 표시하는 아이디어, 학회별 공식 일정표·투고 규정을 More 에 넣고 학회 공식 단계 이름을 그대로 유지하는 방식, 화면 문구 영어 통일
-- **외부 서비스 설정:** Firebase 프로젝트 생성(Authentication, Firestore, 보안 규칙 게시, 승인된 도메인), GitHub 설정(Secrets, Pages, Issue), JCloud 인스턴스 생성
-- **검토·병합:** 모든 Pull Request 검토 후 병합
-- **검증:** JCloud 배포본에서 계정 A·B로 실제 화면 6개 항목 확인(04절), 시연 영상 녹화
+### 내가 한 일
 
-### 기존 코드·외부 자료·AI 활용과 검증
+개인 프로젝트이므로 모든 결정과 결과물은 내 책임이다. 직접 한 일은 다음과 같다.
 
-| 구분 | 내용 | 가져온 부분 / 직접 구현한 부분 | 검증 방법 |
+- 주제와 대상 사용자를 정하고, 넣을 학회 20개를 골랐다.
+- 기능 방향을 정했다. 시제품을 써 보고 투고 계획 기능을 뺐고, 미발표 마감을 지난 회차로 예상해 `(est.)`로 보여 주자는 아이디어를 냈다. 학회별 공식 일정표와 규정을 More에 넣고 공식 단계 이름을 그대로 쓰자고 정했고, 화면 문구는 영어로 통일했다.
+- Firebase 프로젝트를 만들고 설정했다(인증, Firestore, 보안 규칙 게시, 승인된 도메인). GitHub의 Secrets, Pages, Issue를 설정했고 JCloud 인스턴스를 만들었다.
+- 모든 Pull Request를 검토하고 병합했다.
+- 배포한 사이트에서 계정 두 개로 직접 동작을 확인했고 시연 영상을 녹화했다.
+
+### 외부 자료와 AI 사용
+
+| 구분 | 내용 | 사용한 방식 | 확인 방법 |
 |---|---|---|---|
-| 프로젝트 템플릿 | create-vite `react-ts` (MIT) | 생성 뼈대만 사용, 데모 코드 삭제 | 빌드·CI |
-| 학회 마감 데이터 | [ccfddl/ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) (MIT) | 데이터만 사용. 변환·병합·검증 코드는 이 프로젝트에서 작성 | 단위 테스트, 공식 사이트 대조 |
-| 투고 규정·일정표 | 각 학회 공식 CFP·Important Dates 페이지 (항목마다 `source` URL) | 사실 정보를 요약·기록 (조사는 AI 보조) | 2026-11-28 기준 공식 페이지에서 확인한 값만 기록. 항목마다 출처 URL·확인 날짜를 남겨 다시 대조할 수 있게 함 |
-| 라이브러리 | React, React Router, Firebase SDK, Tailwind CSS, Vitest, yaml, firebase-admin, firebase-tools, @firebase/rules-unit-testing | 공개 API 사용 | — |
-| AI 도구 | Claude Code (AI 코딩 도우미) | 구현 계획·설계 제안, 코드·테스트 작성, 학회 공식 홈페이지 조사 보조, 오류 원인 분석·수정, 서버 배포 작업(nginx 설치, 배포 스크립트), README·보고서 초안 작성. 기능 방향·범위 결정과 외부 서비스 설정, 병합 여부 판단은 본인이 함 | 모든 코드는 자동 테스트(단위 160 + 규칙 17)와 CI 를 통과한 뒤 본인이 PR 을 검토해 병합. 화면 동작은 배포본에서 직접 확인(04절). 보고서의 검증 결과는 실제로 확인한 항목만 ✅ 로 표시 |
+| 프로젝트 템플릿 | create-vite `react-ts` (MIT) | 생성된 뼈대만 쓰고 예제 코드는 지움 | 빌드, CI |
+| 학회 마감 데이터 | [ccfddl/ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) (MIT) | 데이터만 사용. 변환, 병합, 검사 코드는 이 프로젝트에서 작성 | 단위 테스트, 공식 사이트와 대조 |
+| 투고 규정, 일정표 | 각 학회 공식 CFP, Important Dates 페이지 | 사실 정보를 요약해 기록. 조사할 때 AI 도움을 받음 | 2026년 11월 28일 기준 공식 페이지에서 확인한 값만 기록. 항목마다 출처 주소와 확인 날짜를 남김 |
+| 라이브러리 | React, React Router, Firebase SDK, Tailwind CSS, Vitest, yaml, firebase-admin, firebase-tools, @firebase/rules-unit-testing | 공개 API 사용 | |
+| AI 도구 | Claude Code | 구현 계획과 설계 제안, 코드와 테스트 작성, 학회 공식 홈페이지 조사, 오류 원인 분석과 수정, 서버 배포 작업, README와 보고서 초안 작성에 사용. 기능 방향과 범위, 외부 서비스 설정, 병합 여부는 내가 결정함 | 모든 코드는 자동 테스트(단위 160개, 규칙 17개)와 CI를 통과한 뒤 직접 검토하고 병합. 화면 동작은 배포한 사이트에서 직접 확인. 보고서에는 실제로 확인한 것만 "확인"으로 적음 |
 
 ---
 
-## 부록: 채점용 실행 안내
+## 부록: 확인 방법
 
-- 설치·실행·테스트 명령, Firebase 설정 재현 방법: [README.md](../README.md)
-- 디자인 패턴 요약표: [docs/design-patterns.md](design-patterns.md)
-- 기능 확인 순서 (배포 주소에서):
-  1. 회원가입 또는 테스트 계정으로 로그인
-  2. 학회 목록에서 분야 필터·검색·정렬, **KST/AoE** 전환
-  3. RSS·WACV 카드의 **More** → 공식 일정표·투고 규정, ICCV 카드의 "(est.)" 예상 마감
-  4. ☆ 즐겨찾기 → 메모 작성 → 해제 → 알림의 **Undo**로 복구
-  5. 새로고침·로그아웃 후 재로그인 → 즐겨찾기·메모 유지
-  6. (권한) 계정 B로 로그인 → 계정 A의 즐겨찾기가 보이지 않음
+- 설치, 실행, 테스트 방법과 Firebase 설정은 [README.md](../README.md)에 있다.
+- 디자인 패턴 요약표는 [docs/design-patterns.md](design-patterns.md)에 있다.
+- 배포 주소에서 다음 순서로 확인하면 주요 기능을 볼 수 있다.
+  1. 회원가입하거나 테스트 계정으로 로그인한다.
+  2. 학회 목록에서 분야 필터, 검색, 정렬, KST/AoE 전환을 해 본다.
+  3. RSS나 WACV 카드의 More를 눌러 공식 일정표와 투고 규정을 본다. ICCV 카드에서는 `(est.)` 예상 마감을 볼 수 있다.
+  4. 별을 눌러 즐겨찾기하고 메모를 적은 뒤, 해제하고 알림의 Undo로 되돌린다.
+  5. 새로고침하거나 로그아웃 후 다시 로그인해도 즐겨찾기와 메모가 남아 있는지 본다.
+  6. 다른 계정으로 로그인하면 앞 계정의 즐겨찾기가 보이지 않는다.
