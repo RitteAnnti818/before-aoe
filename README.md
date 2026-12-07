@@ -36,13 +36,30 @@ npm run build    # 프로덕션 빌드 (dist/)
 
 | 대상 | 주소 | 빌드 | 새로고침 404 대응 |
 |---|---|---|---|
-| JCloud (최종 제출) | 할당된 주소의 루트 `/` | `npm run build` | 웹서버 설정 (`try_files $uri /index.html`) |
+| JCloud (최종 제출) | http://s.jedutools.io:22121/ | `npm run build` | nginx `try_files $uri /index.html` |
 | GitHub Pages (미리보기·백업) | `https://<user>.github.io/before-aoe/` | `BASE_PATH=/before-aoe/ npm run build` | `404.html` 복사 |
 
 GitHub Pages 는 `main` 에 병합되면 `Deploy to GitHub Pages` 워크플로가 자동 배포합니다. 준비 사항:
 - 저장소 **Settings → Pages → Source: GitHub Actions**
 - 저장소 Secret `FIREBASE_WEB_ENV`: `.env.local` 내용 그대로
 - Firebase 콘솔 **Authentication → 설정 → 승인된 도메인**에 `<user>.github.io` 추가
+
+### JCloud
+
+Ubuntu 24.04 인스턴스(micro) + nginx. JCloud 가 서버 내부 포트를 공용 주소 `s.jedutools.io` 의 포트로 연결해 줍니다.
+
+| 서버 내부 | 외부 주소 | 용도 |
+|---|---|---|
+| 7777 (SSH) | `s.jedutools.io:12121` | 배포용 접속 (`ubuntu` 계정, 키 페어 로그인) |
+| 80 (nginx) | `http://s.jedutools.io:22121/` | 서비스 주소 |
+
+배포는 로컬 Git Bash 에서 한 줄로 합니다. `.env.local` 로 빌드한 `dist/` 를 올리고 nginx 설정([deploy/nginx/conftrack.conf](deploy/nginx/conftrack.conf))을 적용합니다.
+
+```bash
+bash deploy/deploy-jcloud.sh   # 키: ~/.ssh/conftrack-key.pem (저장소에 넣지 않음)
+```
+
+서버 최초 준비는 `sudo apt-get install -y nginx` 한 번입니다. Firebase 콘솔 **승인된 도메인**에 `s.jedutools.io` 를 추가해야 로그인이 됩니다.
 
 ## 학회 데이터 동기화
 
