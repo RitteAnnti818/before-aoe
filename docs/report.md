@@ -10,7 +10,7 @@
 | 제출 기준 커밋 SHA | `TODO (제출 직전 main 의 최신 SHA)` |
 | JCloud 배포 주소 | http://s.jedutools.io:22121/ |
 | 보조 배포 주소 (GitHub Pages) | https://ritteannti818.github.io/before-aoe/ |
-| 시연 영상 | `TODO` |
+| 시연 영상 | https://youtu.be/dGNNhgzOLGU (2분 56초) |
 | 테스트 계정 | LMS 제출란에 별도 기재 (저장소에는 넣지 않음) |
 
 ---
