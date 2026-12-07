@@ -8,7 +8,7 @@
 | 진행 방식 | 개인 |
 | GitHub 저장소 | https://github.com/RitteAnnti818/before-aoe |
 | 제출 기준 커밋 SHA | `TODO (제출 직전 main 의 최신 SHA)` |
-| JCloud 배포 주소 | `TODO` |
+| JCloud 배포 주소 | http://s.jedutools.io:22121/ |
 | 보조 배포 주소 (GitHub Pages) | https://ritteannti818.github.io/before-aoe/ |
 | 시연 영상 | `TODO` |
 | 테스트 계정 | LMS 제출란에 별도 기재 (저장소에는 넣지 않음) |
@@ -491,13 +491,14 @@ flowchart LR
 | 정상 흐름 (GitHub Pages) | 기존 계정 | 외부 주소 접속 → 로그인 → 즐겨찾기 | 저장·표시 | 일치 ✅ |
 | 데이터 유지 | 즐겨찾기 | 새로고침 | ★ 유지 | 일치 ✅ |
 | 깊은 주소 직접 접속 (Pages) | — | `/before-aoe/login` 직접 요청 | 앱이 열림 | `404.html`로 앱 HTML 제공 확인 ✅ |
-| 비로그인 접근 | 로그아웃 상태 | 보호된 주소 접근 | 로그인 화면으로 이동 | `TODO` 확인 필요 |
-| 로그인 실패 | — | 틀린 비밀번호 | "Incorrect email or password." | `TODO` 확인 필요 (오류 코드 변환은 단위 테스트로 검증) |
-| 입력 오류 | — | 빈 이메일·짧은 비밀번호·확인 불일치 | 칸별 안내, 서버 요청 안 함 | `TODO` 확인 필요 (입력 검사는 단위 테스트로 검증) |
-| 재로그인 후 유지 | 즐겨찾기 + 메모 | 로그아웃 → 재로그인 | ★·메모 유지 | `TODO` 확인 필요 |
-| JCloud 배포 | `TODO` | 외부 브라우저 접속·로그인·저장 | 정상 동작 | `TODO` |
-| 다른 계정 실제 환경 | 계정 A·B | B 로그인 후 A 데이터 접근 시도 | 화면에 A 데이터 없음, 규칙이 거절 | `TODO` (에뮬레이터로는 검증 완료) |
-| Undo 화면 확인 | 메모 있는 즐겨찾기 | 해제 → Undo | ★·메모 복구 | `TODO` (서비스 단위 테스트로는 검증 완료) |
+| JCloud 배포 | 인스턴스 + nginx | `http://s.jedutools.io:22121/` 외부 접속 → 로그인 → 즐겨찾기 | 정상 동작 | 일치 ✅ |
+| 깊은 주소 직접 접속 (JCloud) | — | `/login`, 없는 경로 직접 요청 | 앱이 열림 | nginx `try_files`로 앱 HTML 제공(200) 확인 ✅ |
+| 비로그인 접근 (JCloud) | 로그아웃 상태 | 보호된 주소 `/` 접근 | 로그인 화면으로 이동 | 일치 ✅ |
+| 로그인 실패 (JCloud) | 계정 A | 틀린 비밀번호 | 오류 문구, 로그인 안 됨 | 일치 ✅ (오류 코드 변환은 단위 테스트로도 검증) |
+| 입력 오류 (JCloud) | — | 이메일 형식 아님·짧은 비밀번호로 가입 | 오류 문구, 가입 안 됨 | 일치 ✅ (입력 검사는 단위 테스트로도 검증) |
+| 재로그인 후 유지 (JCloud) | 계정 A, 즐겨찾기 2~3개 + 메모 1개 | 로그아웃 → 재로그인 | ★·메모 유지 | 일치 ✅ |
+| Undo 화면 확인 (JCloud) | 계정 A 즐겨찾기 | ★ 해제 → 알림의 Undo | ★ 복구 | 일치 ✅ (메모 복구까지는 서비스 단위 테스트로 검증) |
+| 다른 계정 실제 환경 (JCloud) | 계정 A 데이터 있음 | 계정 B 로그인 | 화면에 A의 ★·메모 없음 | 일치 ✅ (B가 A 문서를 직접 요청할 때 규칙이 거절하는 것은 에뮬레이터 테스트로 검증) |
 
 ### 발견하고 해결한 오류
 
@@ -537,10 +538,12 @@ flowchart LR
 | #11 | `refactor/patterns` | 패턴 6종 리팩터링, 동기화 버그 수정 |
 | #12 | `test/firestore-rules` | 보안 규칙 자동 테스트, CI 수정 |
 | #13 | `feat/github-pages` | GitHub Pages 자동 배포 |
+| #14 | `deploy/jcloud` | JCloud 배포 (nginx 설정, 배포 스크립트) |
 
 - **CI** (`.github/workflows/ci.yml`): lint, 타입 검사, 단위 테스트, 빌드 / Firestore 에뮬레이터 규칙 테스트(Java 21)
 - **동기화** (`sync.yml`): 매주 월요일 03:00 KST, 수동 실행 가능
 - **배포** (`deploy-pages.yml`): main 병합 시 GitHub Pages 배포
+- **JCloud 배포** (`deploy/deploy-jcloud.sh`): Ubuntu 24.04 인스턴스(micro)의 nginx 로 정적 배포. 빌드 → 업로드 → 폴더 한 번에 교체 → `nginx -t` 통과 시 reload. JCloud 가 내부 80 포트를 `s.jedutools.io:22121`, SSH(7777)를 `:12121`로 연결한다. Firebase 승인된 도메인에 `s.jedutools.io` 추가
 - **태그** `before-patterns`: 패턴 리팩터링 전 기준점
 
 ### 기여
