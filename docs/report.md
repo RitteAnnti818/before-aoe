@@ -4,7 +4,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 이름 / 학번 | `TODO` / `TODO` |
+| 이름 / 학번 | 김희연 / 202312655 |
 | 진행 방식 | 개인 |
 | GitHub 저장소 | https://github.com/RitteAnnti818/before-aoe |
 | 제출 기준 커밋 SHA | `TODO (제출 직전 main 의 최신 SHA)` |
