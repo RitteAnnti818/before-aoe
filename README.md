@@ -11,6 +11,7 @@ Vision · AI/ML · Robotics · Graphics 분야 **20개 학회의 논문 마감�
 |---|---|
 | **서비스 (JCloud, 최종 제출)** | http://s.jedutools.io:22121/ |
 | 미리보기·백업 (GitHub Pages) | https://ritteannti818.github.io/before-aoe/ |
+| 시연 영상 (2분 56초) | https://youtu.be/dGNNhgzOLGU |
 
 > 학회 목록은 로그인 후 볼 수 있습니다. 회원가입(이메일·비밀번호) 후 바로 사용할 수 있습니다.
 
