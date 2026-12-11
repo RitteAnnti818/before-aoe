@@ -57,47 +57,13 @@ ConfTrack은 이 두 가지를 한 화면에서 볼 수 있게 만든 서비스�
 
 별도의 백엔드 서버는 두지 않았다. 화면은 정적 파일로 배포하고, 로그인과 데이터 저장은 Firebase를 사용했다. 학회 데이터를 서버에서 주기적으로 갱신하려면 Cloud Functions가 필요한데, 유료 요금제여야 해서 대신 GitHub Actions의 예약 실행을 사용했다.
 
-```mermaid
-flowchart LR
-  subgraph Host[정적 호스팅]
-    J[JCloud 웹서버<br/>최종 배포]
-    P[GitHub Pages<br/>보조 배포]
-  end
-  B[사용자 브라우저<br/>React 앱]
-  subgraph FB[Firebase]
-    A[Authentication]
-    F[(Cloud Firestore<br/>+ Security Rules)]
-  end
-  subgraph GH[GitHub Actions]
-    CI[CI: 린트, 타입 검사, 테스트, 빌드]
-    S[주 1회 학회 데이터 동기화]
-  end
-  CCF[(ccf-deadlines<br/>공개 YAML)]
-  SEED[(seed 폴더<br/>규정, 보정 파일)]
-
-  J -- 화면 제공 --> B
-  P -- 화면 제공 --> B
-  B -- 로그인 --> A
-  B -- 읽기/쓰기, 규칙 검사 --> F
-  CCF --> S
-  SEED --> S
-  S -- Admin SDK로 쓰기 --> F
-```
+화면은 JCloud 웹서버에 최종 배포했고, 같은 빌드를 GitHub Pages에도 올려 두었다. 동기화 작업은 ccf-deadlines 공개 데이터와 저장소의 seed 폴더에 있는 규정, 보정 파일을 읽어 Admin SDK로 Firestore에 저장한다.
 
 브라우저에서는 학회 데이터를 읽기만 할 수 있다. 학회 데이터를 쓰는 건 동기화 스크립트뿐이고, 사용자가 쓸 수 있는 데이터는 자기 즐겨찾기밖에 없다.
 
 ### 화면 흐름
 
-```mermaid
-flowchart LR
-  L[로그인 / 회원가입] -->|성공| C[학회 목록]
-  C -->|More| M[공식 일정표, 투고 규정]
-  C -->|별 추가| BM[즐겨찾기, 알림과 Undo]
-  BM --> MEMO[메모 작성, 수정]
-  C -->|별 해제| RM[해제, 알림과 Undo]
-  C -->|Sign out| L
-  X[로그인 없이 목록 주소 접근] -->|자동 이동| L
-```
+화면은 로그인 화면과 학회 목록 화면 두 개다. 로그인하지 않은 상태로 목록 주소에 들어오면 로그인 화면으로 보내고, 로그인하거나 회원가입하면 학회 목록으로 넘어간다. 목록에서는 카드의 More를 눌러 공식 일정표와 투고 규정을 펼쳐 볼 수 있다. 별을 누르면 즐겨찾기에 추가되거나 해제되고, 그때마다 화면 아래에 Undo 버튼이 있는 알림이 뜬다. 즐겨찾기한 카드에는 메모를 적을 수 있다. 오른쪽 위 Sign out을 누르면 다시 로그인 화면으로 돌아간다.
 
 ### 코드 구조
 
