@@ -214,26 +214,6 @@ git diff before-patterns main -- src scripts
 
 Firebase 인증에도 같은 방법을 썼다. `FirebaseAuthAdapter`가 Firebase의 오류 코드를 앱의 `AuthError`로 바꾼다. 이때 "없는 계정"과 "틀린 비밀번호"를 같은 문구로 합쳐서, 로그인 화면에서 어떤 이메일이 가입되어 있는지 알 수 없게 했다.
 
-```mermaid
-classDiagram
-  class ConferencePatch {
-    <<Target>>
-    id; deadlines; guideline ...
-  }
-  class CcfddlAdapter { adapt(series, entry) ConferencePatch }
-  class GuidelineAdapter { adapt(id, entry) ConferencePatch }
-  class OverrideAdapter { adapt(id, entry) ConferencePatch }
-  class AuthService {
-    <<Target>>
-    signIn() signUp() signOut() onAuthStateChanged()
-  }
-  class FirebaseAuthAdapter
-  CcfddlAdapter ..> ConferencePatch
-  GuidelineAdapter ..> ConferencePatch
-  OverrideAdapter ..> ConferencePatch
-  AuthService <|.. FirebaseAuthAdapter
-```
-
 효과는 PR #9에서 확인할 수 있었다. 규정 파일이라는 새 출처를 추가할 때 `GuidelineAdapter`만 새로 만들었고 다른 코드는 고치지 않았다. `sync.test.ts`는 실제 ccf-deadlines 형식으로 만든 예제로 변환 결과를 확인하고, `auth.test.ts`는 오류 코드 변환을 확인한다.
 
 출처 형식이 갑자기 바뀌면 어댑터가 오류를 낸다. 그 학회는 경고를 남기고 건너뛰도록 했지만, 결국 사람이 어댑터를 고쳐야 한다.
@@ -242,44 +222,11 @@ classDiagram
 
 출처가 무엇이든 동기화는 받기, 나누기, 변환, 검사 순서로 진행된다. 한 학회에서 오류가 나도 나머지 학회는 계속 처리해야 한다는 점도 같다. 이 흐름을 출처마다 따로 짜면 오류 처리 방식이 조금씩 달라질 수 있어서, 순서와 오류 처리는 부모 클래스 `SourceJob`에 두고 출처마다 다른 단계만 자식 클래스가 채우게 했다.
 
-```mermaid
-classDiagram
-  class SourceJob~TRaw,TItem~ {
-    +run(ctx) SourceResult  «template»
-    #fetch(ctx)* TRaw
-    #parse(raw)* TItem[]
-    #transform(item, ctx)* ConferencePatch
-    #validate(patch) string[]  «hook»
-  }
-  SourceJob <|-- CcfddlSource
-  SourceJob <|-- GuidelineSource
-  SourceJob <|-- OverrideSource
-```
-
 `SourceJob.run()`은 항목 하나하나를 `try/catch`로 감싸서, 실패한 항목은 경고로 남기고 다음으로 넘어간다. 규정 출처를 추가할 때 `GuidelineSource`는 세 단계만 구현하면 됐다. 테스트에서는 학회 하나의 다운로드를 일부러 실패시키고 다른 하나는 변환을 실패시켜 본다. 이때 나머지 두 학회는 정상 처리되고 경고가 두 개 남는지 확인한다.
 
 ### 3. Strategy
 
 정렬 기준과 시간 표시 방식은 사용자가 고른다. 목록 컴포넌트 안에서 `if (sort === ...)`로 나누면 기준이 하나 늘 때마다 컴포넌트를 고쳐야 한다. 그래서 정렬 방법과 표시 방법을 각각 객체로 만들고, 화면은 어떤 객체를 쓸지만 고르게 했다.
-
-```mermaid
-classDiagram
-  class ConferenceSortStrategy {
-    <<interface>>
-    id; label; compare(a, b, now)
-  }
-  ConferenceSortStrategy <|.. sortByUpcomingDeadline
-  ConferenceSortStrategy <|.. sortByTitle
-  ConferenceSortStrategy <|.. sortByField
-  class TimeDisplayStrategy {
-    <<interface>>
-    offset; format(at); dDay(at, now)
-  }
-  TimeDisplayStrategy <|.. KST_DISPLAY
-  TimeDisplayStrategy <|.. AOE_DISPLAY
-  ConferenceListPage --> ConferenceSortStrategy
-  ConferenceListPage --> TimeDisplayStrategy
-```
 
 마감 임박순은 생각보다 규칙이 많았다. 남은 마감(예상 포함)을 먼저, 날짜 미정을 그다음, 이미 지난 마감은 최근 것부터 맨 뒤에 둔다. 라운드가 여러 개인 학회는 다음 라운드 마감을 기준으로 한다.
 
@@ -289,23 +236,6 @@ classDiagram
 
 화면에서 Firestore를 직접 부르면 저장 방식이 코드 곳곳에 퍼지고, Firebase 없이는 테스트도 할 수 없다. 그래서 데이터 접근은 `BookmarkRepository`, `ConferenceRepository` 인터페이스를 통해서만 하도록 했다. Firestore의 `Timestamp`를 `Date`로 바꾸는 것 같은 일도 저장소 구현 안에서만 한다.
 
-```mermaid
-classDiagram
-  class BookmarkRepository {
-    <<interface>>
-    list() add() remove() updateMemo()
-  }
-  BookmarkRepository <|.. FirestoreBookmarkRepository
-  BookmarkRepository <|.. InMemoryBookmarkRepository
-  class ConferenceRepository {
-    <<interface>>
-    listActive()
-  }
-  ConferenceRepository <|.. FirestoreConferenceRepository
-  ConferenceRepository <|.. CachedConferenceRepository
-  BookmarkService --> BookmarkRepository
-```
-
 테스트에서는 `InMemoryBookmarkRepository`를 대신 넣는다. 이 구현에는 다음 요청을 일부러 실패시키는 기능도 있어서 저장 실패 상황까지 Firebase 없이 테스트할 수 있다(`bookmarkService.test.ts`). 뒤에 나오는 Decorator도 이 인터페이스가 있어서 쉽게 붙일 수 있었다.
 
 ### 5. Observer
@@ -314,14 +244,6 @@ classDiagram
 
 그래서 이벤트 버스를 만들었다. 서비스는 "즐겨찾기가 바뀌었다", "알림을 띄워라" 같은 이벤트만 보내고, 목록 훅과 알림 컴포넌트가 각자 필요한 이벤트를 구독한다. React Context나 상태 관리 라이브러리로도 할 수 있었지만, 과제에서 패턴의 구조가 코드에 보이는 것이 중요하다고 생각해 직접 구현했다.
 
-```mermaid
-classDiagram
-  class EventBus~E~ { subscribe(type, handler) Unsubscribe; publish(type, payload) }
-  BookmarkService --> EventBus : publish('bookmark.changed', 'toast')
-  useBookmarks ..> EventBus : subscribe('bookmark.changed')
-  ToastHost ..> EventBus : subscribe('toast')
-```
-
 바꾼 뒤에는 Undo처럼 훅을 거치지 않은 변경도 이벤트를 통해 목록에 자동으로 반영된다. 알림 컴포넌트는 누가 알림을 보냈는지 몰라도 된다. 구독자 하나에서 오류가 나도 다른 구독자에게는 계속 전달되게 했고, 이 부분은 테스트로 확인했다.
 
 ### 6. Command
@@ -329,23 +251,6 @@ classDiagram
 즐겨찾기를 실수로 해제하면 거기 적어 둔 메모까지 사라진다. 되돌리려면 무엇을 어떤 값에서 바꿨는지 알아야 하는데, 단순히 함수를 호출하는 방식으로는 그 정보가 남지 않는다. Undo할 때 서버에서 이전 값을 다시 읽어 오는 방법도 있지만, 이미 지운 메모는 서버에도 남아 있지 않아서 이 경우에는 쓸 수 없다.
 
 그래서 변경 하나하나를 명령 객체로 만들었다. 명령 객체는 실행에 필요한 정보와 함께 되돌릴 때 필요한 이전 상태도 갖고 있다. 해제 명령은 지우기 전의 메모를, 메모 수정 명령은 수정 전 메모를 기억한다.
-
-```mermaid
-classDiagram
-  class Command {
-    <<interface>>
-    id; label; execute() BookmarkState; undo() BookmarkState
-  }
-  Command <|.. AddBookmarkCommand
-  Command <|.. RemoveBookmarkCommand : removed(메모 포함 이전 상태)
-  Command <|.. UpdateMemoCommand : before(이전 메모)
-  class CommandHistory {
-    <<Invoker>>
-    execute(cmd); undo(id); canUndo(id)
-  }
-  CommandHistory o-- Command
-  Command --> BookmarkRepository : Receiver
-```
 
 실패한 명령은 기록에 남기지 않고, 한 명령은 한 번만 되돌릴 수 있다. Undo 자체가 실패하면 기록에 남겨 두어서 다시 시도할 수 있다. 기록은 최근 20개까지만 보관한다.
 
@@ -357,16 +262,6 @@ classDiagram
 
 지금은 `BookmarkService`가 그 일을 맡는다. 화면에서는 `toggle`, `saveMemo`, `undo` 세 메서드만 부르고, 검사, 명령 생성, 기록, 저장, 이벤트 발행은 서비스 안에서 처리한다.
 
-```mermaid
-flowchart LR
-  UI[useBookmarks, 카드] -->|toggle, saveMemo, undo| F[BookmarkService]
-  F --> V[validateMemo]
-  F --> C[Command 생성]
-  F --> H[CommandHistory]
-  H --> R[BookmarkRepository]
-  F --> E[EventBus]
-```
-
 훅에는 불러오는 중인지, 저장 중인지 같은 화면 상태만 남았다. "메모가 바뀌지 않았으면 저장하지 않는다", "입력이 잘못되면 저장 요청을 보내지 않는다" 같은 규칙은 이제 서비스 단위 테스트로 확인한다.
 
 ### 8. Decorator
@@ -377,17 +272,6 @@ Firestore 저장소 안에 캐시 코드를 넣을 수도 있었지만, 그러�
 
 ```ts
 conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage()),
-```
-
-```mermaid
-classDiagram
-  class ConferenceRepository {
-    <<Component>>
-    listActive()
-  }
-  ConferenceRepository <|.. FirestoreConferenceRepository
-  ConferenceRepository <|.. CachedConferenceRepository
-  CachedConferenceRepository o-- ConferenceRepository : inner
 ```
 
 캐시는 메모리, localStorage, Firestore 순서로 찾고 1시간이 지나면 새로 읽는다. 같은 시간에 요청이 여러 번 와도 실제로는 한 번만 읽는다. 저장된 캐시가 깨져 있으면 무시하고, 읽기에 실패한 결과는 캐시하지 않는다(`cachedRepository.test.ts`). 대신 1시간 동안은 새로 동기화된 내용이 늦게 보인다.
@@ -402,22 +286,6 @@ classDiagram
 AllOf[ AnyOf[FieldIs(vision), FieldIs(ml)], TextMatches('seoul'), HasOpenDeadline ]
 ```
 
-```mermaid
-classDiagram
-  class ConferenceSpec {
-    <<Component>>
-    isSatisfiedBy(c, ctx); describe()
-  }
-  ConferenceSpec <|.. FieldIs
-  ConferenceSpec <|.. TextMatches
-  ConferenceSpec <|.. HasOpenDeadline
-  ConferenceSpec <|.. IsBookmarked
-  ConferenceSpec <|.. AllOf
-  ConferenceSpec <|.. AnyOf
-  AllOf o-- ConferenceSpec : children
-  AnyOf o-- ConferenceSpec : children
-```
-
 조건마다 `describe()`가 있어서, 지금 적용된 필터를 목록 위에 문장으로 보여 줄 수 있었다. 테스트에서는 연도 조건(`YearIs`)을 새로 만들어 끼워 보고, 기존 코드를 고치지 않아도 조합되는 것을 확인했다.
 
 ### 10. Chain of Responsibility
@@ -425,12 +293,6 @@ classDiagram
 동기화한 데이터를 저장하기 전에 마지막으로 검사하는 `validateConference` 함수도 `if`문이 길게 이어져 있었다. 검사를 추가하거나 순서를 바꾸기 불편했고, 필수 항목이 빠진 데이터에도 나머지 검사가 다 실행됐다.
 
 검사 하나를 처리자 하나로 나누고 사슬처럼 이었다. 각 처리자는 자기 검사를 한 뒤 다음 처리자로 넘길지 정한다.
-
-```mermaid
-flowchart LR
-  P[SyncPipeline] --> R[필수 항목<br/>없으면 중단]
-  R --> V[값 형식] --> L[링크] --> D[마감] --> G[규정]
-```
 
 필수 항목이 없으면 첫 처리자에서 바로 멈춘다. 나머지 처리자는 문제를 기록만 하고 다음으로 넘겨서 여러 문제를 한 번에 볼 수 있다. 구조를 바꾼 뒤 검사 두 개를 쉽게 더할 수 있었다. 예상 마감인데 근거 회차가 빠진 경우와, 학회 연도보다 나중 회차의 규정이 잘못 붙은 경우다.
 
