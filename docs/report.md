@@ -160,7 +160,9 @@ match /users/{uid}/bookmarks/{confId} {
 | 9 | Composite | 필터 조건 조합 | `src/domain/filters.ts` |
 | 10 | Chain of Responsibility | 동기화 데이터 검증 | `scripts/sync/validation/ValidationChain.ts` |
 
-1번부터 4번은 처음 설계할 때부터 넣었다. 데이터 출처와 화면이 앞으로 늘어날 것이 보였기 때문이다. 5번부터 10번은 기능을 먼저 만든 뒤 리팩터링하면서 적용했다. 리팩터링 전 상태에 `before-patterns` 태그를 붙여 두었으므로, 아래 명령으로 바뀐 코드를 비교할 수 있다.
+1번부터 4번은 처음 설계할 때부터 넣었다. 데이터 출처와 화면이 앞으로 늘어날 것이 보였기 때문이다. 그래서 이 네 패턴은 "적용 전 코드"가 따로 없고, 나중에 기능을 추가한 PR에서 기존 코드를 얼마나 고쳐야 했는지로 전후를 비교했다.
+
+5번부터 10번은 기능을 먼저 만든 뒤 리팩터링하면서 적용했다. 리팩터링 전 상태에 `before-patterns` 태그를 붙여 두었으므로 아래 명령으로 바뀐 코드를 직접 비교할 수 있다. 리팩터링으로 19개 파일에서 839줄이 추가되고 119줄이 지워졌다.
 
 ```bash
 git diff before-patterns main -- src scripts
@@ -168,97 +170,287 @@ git diff before-patterns main -- src scripts
 
 ### 1. Adapter
 
-학회 정보를 가져오는 곳은 세 군데다. ccf-deadlines의 YAML 파일, 내가 직접 정리한 규정 파일, 공개 데이터가 틀렸을 때 고쳐 넣는 보정 파일이다. 세 파일은 형식이 전부 다르다. ccf-deadlines는 한 파일에 여러 해가 들어 있고, 마감이 없으면 `'TBD'`라는 문자열을 넣는다. NeurIPS를 `nips`라고 부르기도 한다.
+학회 정보를 가져오는 곳은 세 군데다. ccf-deadlines의 YAML 파일, 내가 직접 정리한 규정 파일, 공개 데이터가 틀렸을 때 고쳐 넣는 보정 파일이다. 세 파일은 형식이 전부 다르다. ccf-deadlines는 한 파일에 여러 해가 들어 있고, 마감이 없으면 `'TBD'`라는 문자열을 넣고, NeurIPS를 `nips`라고 부르기도 한다. 이런 차이를 화면이나 동기화 흐름에서 처리하면 출처가 바뀔 때마다 여러 곳을 고쳐야 한다.
 
-이런 차이를 화면이나 동기화 흐름에서 처리하면 출처가 바뀔 때마다 여러 곳을 고쳐야 한다. 그래서 출처마다 어댑터를 하나씩 두고, 모두 앱 공통 형식인 `ConferencePatch`로 바꾸게 했다. 시간대 변환, `'TBD'` 처리, 학회 이름 통일 같은 일은 전부 어댑터 안에서 끝난다.
+그래서 출처마다 어댑터를 하나씩 두고 모두 앱 공통 형식인 `ConferencePatch`로 바꾸게 했다. Firebase 인증에도 같은 방법을 써서, `FirebaseAuthAdapter`가 Firebase 오류 코드를 앱의 `AuthError`로 바꾼다. 이때 "없는 계정"과 "틀린 비밀번호"를 같은 문구로 합쳐 어떤 이메일이 가입되어 있는지 드러나지 않게 했다.
 
-Firebase 인증에도 같은 방법을 썼다. `FirebaseAuthAdapter`가 Firebase의 오류 코드를 앱의 `AuthError`로 바꾼다. 이때 "없는 계정"과 "틀린 비밀번호"를 같은 문구로 합쳐서, 로그인 화면에서 어떤 이메일이 가입되어 있는지 알 수 없게 했다.
+```mermaid
+classDiagram
+  class ConferencePatch {
+    <<Target>>
+    id; deadlines; guideline ...
+  }
+  class CcfddlAdapter { adapt(series, entry) ConferencePatch }
+  class GuidelineAdapter { adapt(id, entry) ConferencePatch }
+  class OverrideAdapter { adapt(id, entry) ConferencePatch }
+  class AuthService {
+    <<Target>>
+    signIn() signUp() signOut() onAuthStateChanged()
+  }
+  class FirebaseAuthAdapter
+  CcfddlAdapter ..> ConferencePatch
+  GuidelineAdapter ..> ConferencePatch
+  OverrideAdapter ..> ConferencePatch
+  AuthService <|.. FirebaseAuthAdapter
+```
 
-효과는 PR #9에서 확인할 수 있었다. 규정 파일이라는 새 출처를 추가할 때 `GuidelineAdapter`만 새로 만들었고 다른 코드는 고치지 않았다. `sync.test.ts`는 실제 ccf-deadlines 형식으로 만든 예제로 변환 결과를 확인하고, `auth.test.ts`는 오류 코드 변환을 확인한다.
-
-출처 형식이 갑자기 바뀌면 어댑터가 오류를 낸다. 그 학회는 경고를 남기고 건너뛰도록 했지만, 결국 사람이 어댑터를 고쳐야 한다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `scripts/sync/adapters/CcfddlAdapter.ts`, `GuidelineAdapter.ts`, `OverrideAdapter.ts`, `src/infra/auth/FirebaseAuthAdapter.ts`, `mapFirebaseAuthError.ts` |
+| 전후 비교 | 처음부터 적용. PR #9에서 규정 파일이라는 새 출처를 추가할 때 `GuidelineAdapter`만 새로 만들었고, 기존 어댑터와 동기화 흐름(`SourceJob`, `SyncPipeline`)은 한 줄도 고치지 않았다. `run.ts`에 새 출처를 등록하는 2줄만 추가했다 |
+| 검증 | `sync.test.ts` 21개 (실제 ccf-deadlines 형식 예제로 시간대, TBD, 라운드, 이름 변환 확인), `auth.test.ts` 20개 (오류 코드 변환) |
 
 ### 2. Template Method
 
-출처가 무엇이든 동기화는 받기, 나누기, 변환, 검사 순서로 진행된다. 한 학회에서 오류가 나도 나머지 학회는 계속 처리해야 한다는 점도 같다. 이 흐름을 출처마다 따로 짜면 오류 처리 방식이 조금씩 달라질 수 있어서, 순서와 오류 처리는 부모 클래스 `SourceJob`에 두고 출처마다 다른 단계만 자식 클래스가 채우게 했다.
+출처가 무엇이든 동기화는 받기, 나누기, 변환, 검사 순서로 진행된다. 한 학회에서 오류가 나도 나머지 학회는 계속 처리해야 한다는 점도 같다. 이 흐름을 출처마다 따로 짜면 오류 처리 방식이 조금씩 달라질 수 있어서, 순서와 오류 처리는 부모 클래스 `SourceJob`에 두고 출처마다 다른 단계만 자식 클래스가 채우게 했다. `run()`은 항목 하나하나를 `try/catch`로 감싸서 실패한 항목은 경고로 남기고 다음으로 넘어간다.
 
-`SourceJob.run()`은 항목 하나하나를 `try/catch`로 감싸서, 실패한 항목은 경고로 남기고 다음으로 넘어간다. 규정 출처를 추가할 때 `GuidelineSource`는 세 단계만 구현하면 됐다. 테스트에서는 학회 하나의 다운로드를 일부러 실패시키고 다른 하나는 변환을 실패시켜 본다. 이때 나머지 두 학회는 정상 처리되고 경고가 두 개 남는지 확인한다.
+```mermaid
+classDiagram
+  class SourceJob~TRaw,TItem~ {
+    +run(ctx) SourceResult  «template»
+    #fetch(ctx)* TRaw
+    #parse(raw)* TItem[]
+    #transform(item, ctx)* ConferencePatch
+    #validate(patch) string[]  «hook»
+  }
+  SourceJob <|-- CcfddlSource
+  SourceJob <|-- GuidelineSource
+  SourceJob <|-- OverrideSource
+```
+
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `scripts/sync/SourceJob.ts` (`run`), `scripts/sync/sources/CcfddlSource.ts`, `GuidelineSource.ts`, `OverrideSource.ts` |
+| 전후 비교 | 처음부터 적용. PR #9에서 `GuidelineSource`는 `fetch`, `parse`, `transform` 세 단계만 구현했고(34줄), 순서와 오류 처리 코드는 새로 쓰지 않았다 |
+| 검증 | `sync.test.ts`: 학회 하나는 다운로드를, 다른 하나는 변환을 일부러 실패시켰을 때 나머지 두 학회가 정상 처리되고 경고가 두 개 남는지 확인 |
 
 ### 3. Strategy
 
-정렬 기준과 시간 표시 방식은 사용자가 고른다. 목록 컴포넌트 안에서 `if (sort === ...)`로 나누면 기준이 하나 늘 때마다 컴포넌트를 고쳐야 한다. 그래서 정렬 방법과 표시 방법을 각각 객체로 만들고, 화면은 어떤 객체를 쓸지만 고르게 했다.
+정렬 기준과 시간 표시 방식은 사용자가 고른다. 목록 컴포넌트 안에서 `if (sort === ...)`로 나누면 기준이 하나 늘 때마다 컴포넌트를 고쳐야 한다. 그래서 정렬 방법과 표시 방법을 각각 객체로 만들고, 화면은 어떤 객체를 쓸지만 고르게 했다. 마감 임박순은 남은 마감(예상 포함), 날짜 미정, 이미 지난 마감(최근 것부터) 순서로 정렬하고, 라운드가 여러 개인 학회는 다음 라운드 마감을 기준으로 한다.
 
-마감 임박순은 생각보다 규칙이 많았다. 남은 마감(예상 포함)을 먼저, 날짜 미정을 그다음, 이미 지난 마감은 최근 것부터 맨 뒤에 둔다. 라운드가 여러 개인 학회는 다음 라운드 마감을 기준으로 한다.
+```mermaid
+classDiagram
+  class ConferenceSortStrategy {
+    <<interface>>
+    id; label; compare(a, b, now)
+  }
+  ConferenceSortStrategy <|.. sortByUpcomingDeadline
+  ConferenceSortStrategy <|.. sortByTitle
+  ConferenceSortStrategy <|.. sortByField
+  class TimeDisplayStrategy {
+    <<interface>>
+    offset; format(at); dDay(at, now)
+  }
+  TimeDisplayStrategy <|.. KST_DISPLAY
+  TimeDisplayStrategy <|.. AOE_DISPLAY
+  ConferenceListPage --> ConferenceSortStrategy
+  ConferenceListPage --> TimeDisplayStrategy
+```
 
-이 패턴이 도움이 된 건 공식 일정표를 만들 때였다(PR #10). 일정표의 시간 표시를 새로 만들지 않고 목록에서 쓰던 `TimeDisplayStrategy`를 그대로 넘겼더니 KST/AoE 전환이 일정표에도 바로 적용됐다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/domain/conferenceList.ts` (`ConferenceSortStrategy`, `sortByUpcomingDeadline`, `sortByTitle`, `sortByField`, `TimeDisplayStrategy`, `KST_DISPLAY`, `AOE_DISPLAY`), 사용: `src/ui/pages/ConferenceListPage.tsx` |
+| 전후 비교 | 처음부터 적용. PR #10에서 공식 일정표 화면(`ConferenceMore.tsx`)을 만들 때 시간 표시 코드를 새로 쓰지 않고 목록에서 쓰던 `TimeDisplayStrategy`를 그대로 넘겨 KST/AoE 전환이 일정표에도 바로 적용됐다 |
+| 검증 | `conferenceList.test.ts`: 세 가지 정렬 결과, 시간대별 표시와 D-day |
 
 ### 4. Repository
 
-화면에서 Firestore를 직접 부르면 저장 방식이 코드 곳곳에 퍼지고, Firebase 없이는 테스트도 할 수 없다. 그래서 데이터 접근은 `BookmarkRepository`, `ConferenceRepository` 인터페이스를 통해서만 하도록 했다. Firestore의 `Timestamp`를 `Date`로 바꾸는 것 같은 일도 저장소 구현 안에서만 한다.
+화면에서 Firestore를 직접 부르면 저장 방식이 코드 곳곳에 퍼지고, Firebase 없이는 테스트도 할 수 없다. 그래서 데이터 접근은 `BookmarkRepository`, `ConferenceRepository` 인터페이스를 통해서만 하도록 했다. Firestore의 `Timestamp`를 `Date`로 바꾸는 것 같은 일도 저장소 구현 안에서만 한다. 어떤 구현을 쓸지는 `main.tsx` 한 곳에서 정한다.
 
-테스트에서는 `InMemoryBookmarkRepository`를 대신 넣는다. 이 구현에는 다음 요청을 일부러 실패시키는 기능도 있어서 저장 실패 상황까지 Firebase 없이 테스트할 수 있다(`bookmarkService.test.ts`). 뒤에 나오는 Decorator도 이 인터페이스가 있어서 쉽게 붙일 수 있었다.
+```mermaid
+classDiagram
+  class BookmarkRepository {
+    <<interface>>
+    list() add() remove() updateMemo()
+  }
+  BookmarkRepository <|.. FirestoreBookmarkRepository
+  BookmarkRepository <|.. InMemoryBookmarkRepository
+  class ConferenceRepository {
+    <<interface>>
+    listActive()
+  }
+  ConferenceRepository <|.. FirestoreConferenceRepository
+  ConferenceRepository <|.. CachedConferenceRepository
+  BookmarkService --> BookmarkRepository
+```
+
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/data/BookmarkRepository.ts`, `ConferenceRepository.ts`, `src/data/firestore/`, `src/data/memory/InMemoryBookmarkRepository.ts`, 조립: `src/main.tsx` |
+| 전후 비교 | 처음부터 적용. 리팩터링 때 테스트용 `InMemoryBookmarkRepository`(58줄)를 추가했는데 Firestore 구현과 화면은 고치지 않았다. 8번 Decorator도 같은 인터페이스라서 기존 코드 수정 없이 끼울 수 있었다 |
+| 검증 | `bookmarkService.test.ts` 12개가 모두 Firebase 없이 메모리 저장소로 실행된다. 다음 요청을 일부러 실패시키는 기능으로 저장 실패 상황도 테스트한다 |
 
 ### 5. Observer
 
-리팩터링 전에는 `useBookmarks` 훅이 저장한 다음 목록 상태를 직접 바꾸고 오류 메시지도 직접 관리했다. 그런데 알림을 띄우고, Undo 결과를 목록에 반영하는 등 저장 결과에 반응해야 하는 곳이 늘어나면서 훅이 그걸 전부 알아야 했다.
+리팩터링 전에는 `useBookmarks` 훅이 저장한 다음 목록 상태를 직접 바꾸고 오류 메시지도 직접 관리했다. 알림을 띄우고 Undo 결과를 목록에 반영하는 등 저장 결과에 반응해야 하는 곳이 늘어나면서 훅이 그걸 전부 알아야 했다. 그래서 이벤트 버스를 만들었다. 서비스는 이벤트만 보내고, 목록 훅과 알림 컴포넌트가 각자 필요한 이벤트를 구독한다. React Context나 상태 관리 라이브러리로도 할 수 있었지만 패턴의 구조가 코드에 보이도록 직접 구현했다.
 
-그래서 이벤트 버스를 만들었다. 서비스는 "즐겨찾기가 바뀌었다", "알림을 띄워라" 같은 이벤트만 보내고, 목록 훅과 알림 컴포넌트가 각자 필요한 이벤트를 구독한다. React Context나 상태 관리 라이브러리로도 할 수 있었지만, 과제에서 패턴의 구조가 코드에 보이는 것이 중요하다고 생각해 직접 구현했다.
+```mermaid
+classDiagram
+  class EventBus~E~ { subscribe(type, handler) Unsubscribe; publish(type, payload) }
+  BookmarkService --> EventBus : publish('bookmark.changed', 'toast')
+  useBookmarks ..> EventBus : subscribe('bookmark.changed')
+  ToastHost ..> EventBus : subscribe('toast')
+```
 
-바꾼 뒤에는 Undo처럼 훅을 거치지 않은 변경도 이벤트를 통해 목록에 자동으로 반영된다. 알림 컴포넌트는 누가 알림을 보냈는지 몰라도 된다. 구독자 하나에서 오류가 나도 다른 구독자에게는 계속 전달되게 했고, 이 부분은 테스트로 확인했다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/infra/events/EventBus.ts`, 이벤트 정의: `src/services/events.ts`, 구독: `src/ui/hooks/useBookmarks.ts`, `src/ui/components/ToastHost.tsx` |
+| 적용 전 | 훅이 저장 결과를 받아 목록 상태와 오류 메시지를 직접 바꿈. 알림 기능 없음. 훅을 거치지 않은 변경은 목록에 반영할 방법이 없음 |
+| 적용 후 | 서비스가 `bookmark.changed`와 `toast` 이벤트를 보냄. Undo처럼 훅을 거치지 않은 변경도 목록에 자동 반영됨. 알림 컴포넌트는 누가 보냈는지 모름 |
+| 검증 | `bookmarkService.test.ts`: 여러 구독자에게 전달, 구독 해제, 구독자 하나가 오류를 내도 다른 구독자에게 계속 전달 |
 
 ### 6. Command
 
-즐겨찾기를 실수로 해제하면 거기 적어 둔 메모까지 사라진다. 되돌리려면 무엇을 어떤 값에서 바꿨는지 알아야 하는데, 단순히 함수를 호출하는 방식으로는 그 정보가 남지 않는다. Undo할 때 서버에서 이전 값을 다시 읽어 오는 방법도 있지만, 이미 지운 메모는 서버에도 남아 있지 않아서 이 경우에는 쓸 수 없다.
+즐겨찾기를 실수로 해제하면 거기 적어 둔 메모까지 사라진다. 되돌리려면 무엇을 어떤 값에서 바꿨는지 알아야 하는데, 단순히 함수를 호출하는 방식으로는 그 정보가 남지 않는다. Undo할 때 서버에서 이전 값을 다시 읽어 오는 방법도 있지만 이미 지운 메모는 서버에도 없어서 쓸 수 없다. 그래서 변경 하나하나를 명령 객체로 만들고, 되돌릴 때 필요한 이전 상태를 명령 객체가 갖고 있게 했다.
 
-그래서 변경 하나하나를 명령 객체로 만들었다. 명령 객체는 실행에 필요한 정보와 함께 되돌릴 때 필요한 이전 상태도 갖고 있다. 해제 명령은 지우기 전의 메모를, 메모 수정 명령은 수정 전 메모를 기억한다.
+```mermaid
+classDiagram
+  class Command {
+    <<interface>>
+    id; label; execute() BookmarkState; undo() BookmarkState
+  }
+  Command <|.. AddBookmarkCommand
+  Command <|.. RemoveBookmarkCommand : removed(메모 포함 이전 상태)
+  Command <|.. UpdateMemoCommand : before(이전 메모)
+  class CommandHistory {
+    <<Invoker>>
+    execute(cmd); undo(id); canUndo(id)
+  }
+  CommandHistory o-- Command
+  Command --> BookmarkRepository : Receiver
+```
 
-실패한 명령은 기록에 남기지 않고, 한 명령은 한 번만 되돌릴 수 있다. Undo 자체가 실패하면 기록에 남겨 두어서 다시 시도할 수 있다. 기록은 최근 20개까지만 보관한다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/services/bookmarks/commands.ts` (`AddBookmarkCommand`, `RemoveBookmarkCommand`, `UpdateMemoCommand`, `CommandHistory`) |
+| 적용 전 | 저장소 함수를 바로 호출. 되돌리기 기능 없음 |
+| 적용 후 | 추가, 해제, 메모 수정 모두 Undo 가능. 해제를 되돌리면 메모도 복구됨. 실패한 명령은 기록하지 않고, 한 명령은 한 번만 되돌리며, 기록은 최근 20개까지 보관 |
+| 검증 | `bookmarkService.test.ts`: 해제 후 Undo로 메모 복구, 메모 수정 후 Undo로 이전 메모 복원, 기록 한도, 실패 시 미기록. 배포한 사이트에서 해제 후 Undo로 별이 돌아오는 것을 직접 확인(04절) |
 
-아쉬운 점도 있다. 해제를 되돌리면 즐겨찾기 생성 시각이 원래 시각이 아니라 되돌린 시각으로 바뀐다. 보안 규칙에서 생성 시각을 서버 시각으로만 허용하기 때문이다.
+해제를 되돌리면 즐겨찾기 생성 시각은 되돌린 시각으로 바뀐다. 보안 규칙이 생성 시각을 서버 시각으로만 허용하기 때문이다.
 
 ### 7. Facade
 
-리팩터링 전에는 `useBookmarks` 훅 하나가 메모 검사, 저장 요청, 화면 상태, 오류 메시지를 모두 처리했다. React 화면이 있어야만 이 흐름을 테스트할 수 있었다.
+리팩터링 전에는 `useBookmarks` 훅 하나가 메모 검사, 저장 요청, 화면 상태, 오류 메시지를 모두 처리해서 React 화면이 있어야만 이 흐름을 테스트할 수 있었다. 지금은 `BookmarkService`가 검사, 명령 생성, 기록, 저장, 이벤트 발행을 조율하고, 화면에서는 `toggle`, `saveMemo`, `undo` 세 메서드만 부른다.
 
-지금은 `BookmarkService`가 그 일을 맡는다. 화면에서는 `toggle`, `saveMemo`, `undo` 세 메서드만 부르고, 검사, 명령 생성, 기록, 저장, 이벤트 발행은 서비스 안에서 처리한다.
+```mermaid
+flowchart LR
+  UI[useBookmarks, 카드] -->|toggle, saveMemo, undo| F[BookmarkService]
+  F --> V[validateMemo]
+  F --> C[Command 생성]
+  F --> H[CommandHistory]
+  H --> R[BookmarkRepository]
+  F --> E[EventBus]
+```
 
-훅에는 불러오는 중인지, 저장 중인지 같은 화면 상태만 남았다. "메모가 바뀌지 않았으면 저장하지 않는다", "입력이 잘못되면 저장 요청을 보내지 않는다" 같은 규칙은 이제 서비스 단위 테스트로 확인한다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/services/bookmarks/BookmarkService.ts`, 사용: `src/ui/hooks/useBookmarks.ts` |
+| 적용 전 | `useBookmarks.ts` 99줄에 입력 검사, 저장 요청, 상태 갱신, 오류 처리가 모두 들어 있음 |
+| 적용 후 | `useBookmarks.ts` 73줄, 화면 상태(불러오는 중, 저장 중)만 남음. 흐름 규칙은 `BookmarkService.ts`(82줄)로 옮겨져 React 없이 테스트 가능 |
+| 검증 | `bookmarkService.test.ts`: 저장 성공, 실패, 입력 오류, 메모가 바뀌지 않았을 때 저장 안 함, Undo 성공과 실패 |
 
 ### 8. Decorator
 
-학회 데이터는 일주일에 한 번만 바뀐다. 그런데 목록 화면에 들어올 때마다 Firestore에서 학회 문서 20개를 매번 새로 읽고 있었다. 무료 요금제의 읽기 한도도 아깝고 첫 화면도 느렸다.
+학회 데이터는 일주일에 한 번만 바뀌는데, 목록 화면에 들어올 때마다 Firestore에서 학회 문서 20개를 매번 새로 읽고 있었다. Firestore 저장소 안에 캐시 코드를 넣으면 저장 방식과 캐시 정책이 한 클래스에 섞이므로, 같은 인터페이스를 구현하는 `CachedConferenceRepository`로 기존 저장소를 감쌌다. 캐시는 메모리, localStorage, Firestore 순서로 찾고 1시간이 지나면 새로 읽는다.
 
-Firestore 저장소 안에 캐시 코드를 넣을 수도 있었지만, 그러면 저장 방식과 캐시 정책이 한 클래스에 섞인다. 그래서 같은 인터페이스를 구현하는 `CachedConferenceRepository`를 만들어 기존 저장소를 감쌌다. 기존 코드에서 바뀐 건 `main.tsx`의 한 줄이다.
-
-```ts
-conferences: new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage()),
+```mermaid
+classDiagram
+  class ConferenceRepository {
+    <<Component>>
+    listActive()
+  }
+  ConferenceRepository <|.. FirestoreConferenceRepository
+  ConferenceRepository <|.. CachedConferenceRepository
+  CachedConferenceRepository o-- ConferenceRepository : inner
 ```
 
-캐시는 메모리, localStorage, Firestore 순서로 찾고 1시간이 지나면 새로 읽는다. 같은 시간에 요청이 여러 번 와도 실제로는 한 번만 읽는다. 저장된 캐시가 깨져 있으면 무시하고, 읽기에 실패한 결과는 캐시하지 않는다(`cachedRepository.test.ts`). 대신 1시간 동안은 새로 동기화된 내용이 늦게 보인다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/data/decorators/CachedConferenceRepository.ts`, 조립: `src/main.tsx` |
+| 적용 전 | `main.tsx`에서 `new FirestoreConferenceRepository(db)`를 그대로 사용. 목록 화면에 들어올 때마다 Firestore 문서 20개 읽기 |
+| 적용 후 | `new CachedConferenceRepository(new FirestoreConferenceRepository(db), browserStorage())`로 한 줄만 바꿈. Firestore 구현과 화면 코드는 수정 없음. 1시간 안에는 다시 읽지 않음 |
+| 검증 | `cachedRepository.test.ts` 6개: 캐시 만료, 새로고침 후 날짜 복원, 동시 요청을 한 번만 읽기, 깨진 캐시 무시, 실패 후 재시도, 캐시 비우기 |
+
+1시간 동안은 새로 동기화된 내용이 늦게 보이는 단점이 있다.
 
 ### 9. Composite
 
-처음에는 `matchesFilter` 함수 하나에 분야, 검색어, 마감 남은 것만, 즐겨찾기만 보기 조건이 `if`문으로 줄줄이 이어져 있었다. 필터를 추가할 때마다 이 함수를 고쳐야 했고, "분야는 여러 개 중 하나, 그리고 검색어도 맞아야 한다" 같은 조합 규칙이 코드 속에 숨어 있었다.
+리팩터링 전에는 `matchesFilter` 함수 하나에 분야, 검색어, 마감 남은 것만, 즐겨찾기만 보기 조건이 `if`문으로 이어져 있었다. 필터를 추가할 때마다 이 함수를 고쳐야 했고, 조건을 어떻게 조합하는지가 코드 속에 숨어 있었다. 그래서 조건 하나와 조건 묶음을 같은 인터페이스로 만들고 트리처럼 조합하게 바꿨다. 예를 들어 "Vision 또는 AI/ML 분야에서 'seoul'이 들어가고 마감이 남은 학회"는 `AllOf[AnyOf[FieldIs(vision), FieldIs(ml)], TextMatches('seoul'), HasOpenDeadline]`이 된다.
 
-그래서 조건 하나와 조건 묶음을 같은 인터페이스로 만들고 트리처럼 조합하게 바꿨다. 예를 들어 "Vision 또는 AI/ML 분야에서 'seoul'이 들어가고 마감이 남은 학회"는 아래처럼 표현된다.
-
+```mermaid
+classDiagram
+  class ConferenceSpec {
+    <<Component>>
+    isSatisfiedBy(c, ctx); describe()
+  }
+  ConferenceSpec <|.. FieldIs
+  ConferenceSpec <|.. TextMatches
+  ConferenceSpec <|.. HasOpenDeadline
+  ConferenceSpec <|.. IsBookmarked
+  ConferenceSpec <|.. AllOf
+  ConferenceSpec <|.. AnyOf
+  AllOf o-- ConferenceSpec : children
+  AnyOf o-- ConferenceSpec : children
 ```
-AllOf[ AnyOf[FieldIs(vision), FieldIs(ml)], TextMatches('seoul'), HasOpenDeadline ]
+
+적용 전 코드(`before-patterns`의 `src/domain/conferenceList.ts`):
+
+```ts
+export function matchesFilter(c: Conference, f: ConferenceFilter, ctx: FilterContext): boolean {
+  if (f.fields.length && !c.fields.some((x) => f.fields.includes(x))) return false
+  const q = f.query.trim().toLowerCase()
+  if (q && ![c.title, c.fullName, c.location ?? '', c.id].some((s) => s.toLowerCase().includes(q))) return false
+  if (f.openOnly && !nextPaperDeadline(c, ctx.now)) return false
+  if (f.bookmarkedOnly && !ctx.bookmarked.has(c.id)) return false
+  return true
+}
 ```
 
-조건마다 `describe()`가 있어서, 지금 적용된 필터를 목록 위에 문장으로 보여 줄 수 있었다. 테스트에서는 연도 조건(`YearIs`)을 새로 만들어 끼워 보고, 기존 코드를 고치지 않아도 조합되는 것을 확인했다.
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `src/domain/filters.ts` (`ConferenceSpec`, `FieldIs`, `TextMatches`, `HasOpenDeadline`, `IsBookmarked`, `AllOf`, `AnyOf`, `specFromFilter`) |
+| 적용 전 | 위의 `matchesFilter` 한 함수. 새 조건은 이 함수에 `if`를 추가해야 함. 현재 필터를 설명할 방법 없음 |
+| 적용 후 | 새 조건은 클래스를 하나 추가하면 됨. 각 조건의 `describe()`로 현재 필터를 목록 위에 문장으로 표시 |
+| 검증 | `conferenceList.test.ts`: 중첩 조합, 빈 묶음, 설명 문구. 테스트 안에서 연도 조건(`YearIs`)을 새로 만들어 기존 코드 수정 없이 조합되는 것을 확인 |
 
 ### 10. Chain of Responsibility
 
-동기화한 데이터를 저장하기 전에 마지막으로 검사하는 `validateConference` 함수도 `if`문이 길게 이어져 있었다. 검사를 추가하거나 순서를 바꾸기 불편했고, 필수 항목이 빠진 데이터에도 나머지 검사가 다 실행됐다.
+동기화한 데이터를 저장하기 전에 검사하는 `validateConference` 함수도 `if`문이 길게 이어져 있었다. 검사를 추가하거나 순서를 바꾸기 불편했고, 필수 항목이 빠진 데이터에도 나머지 검사가 다 실행됐다. 그래서 검사 하나를 처리자 하나로 나누고 사슬처럼 이었다. 각 처리자는 자기 검사를 한 뒤 다음 처리자로 넘길지 정한다. 필수 항목이 없으면 첫 처리자에서 멈추고, 나머지는 문제를 기록만 하고 넘겨서 여러 문제를 한 번에 보고한다.
 
-검사 하나를 처리자 하나로 나누고 사슬처럼 이었다. 각 처리자는 자기 검사를 한 뒤 다음 처리자로 넘길지 정한다.
+```mermaid
+flowchart LR
+  P[SyncPipeline] --> R[필수 항목<br/>없으면 중단]
+  R --> V[값 형식] --> L[링크] --> D[마감] --> G[규정]
+```
 
-필수 항목이 없으면 첫 처리자에서 바로 멈춘다. 나머지 처리자는 문제를 기록만 하고 다음으로 넘겨서 여러 문제를 한 번에 볼 수 있다. 구조를 바꾼 뒤 검사 두 개를 쉽게 더할 수 있었다. 예상 마감인데 근거 회차가 빠진 경우와, 학회 연도보다 나중 회차의 규정이 잘못 붙은 경우다.
+적용 전 코드(`before-patterns`의 `scripts/sync/SyncPipeline.ts`):
+
+```ts
+export function validateConference(c: ConferencePatch): string[] {
+  const errors: string[] = []
+  if (!c.title) errors.push('title 없음')
+  if (!c.series) errors.push('series 없음')
+  if (!c.year || c.year < 2000 || c.year > 2100) errors.push('year 범위 오류')
+  if (!c.fields?.length) errors.push('fields 없음')
+  else if (c.fields.some((f) => !(RESEARCH_FIELDS as readonly string[]).includes(f))) errors.push('알 수 없는 field')
+  if (!c.link || !/^https?:\/\//.test(c.link)) errors.push('link 오류')
+  if (!c.sourceTimezone) errors.push('sourceTimezone 없음')
+  if (!c.deadlines?.some((d) => d.type === 'paper')) errors.push('논문 마감 항목 없음')
+  return errors
+}
+```
+
+| 항목 | 내용 |
+|---|---|
+| 코드 위치 | `scripts/sync/validation/ValidationChain.ts` (`RequiredFields`, `FieldValues`, `Link`, `Deadlines`, `Guideline` 처리자, `defaultValidationChain`), 사용: `scripts/sync/SyncPipeline.ts` |
+| 적용 전 | 위의 `validateConference` 한 함수. 필수 항목이 없어도 모든 검사를 실행. 검사 추가는 함수 수정 |
+| 적용 후 | 필수 항목이 없으면 바로 중단. 검사 2개를 처리자로 새로 추가함(예상 마감인데 근거 회차가 빠진 경우, 학회 연도보다 나중 회차의 규정이 붙은 경우) |
+| 검증 | `validationChain.test.ts` 8개: 정상 통과, 필수 누락 시 중단, 여러 문제 동시 보고, 새 처리자를 끼운 체인 |
 
 ### 패턴을 쓰고 나서 느낀 점
 
-파일과 클래스가 많이 늘었다. 처음 코드를 보는 사람은 `main.tsx`부터 따라가야 전체 흐름이 보인다. 즐겨찾기 버튼 하나를 눌러도 서비스, 명령, 기록, 저장소, 이벤트 버스를 차례로 거치니 기능에 비해 단계가 많은 편이다. 대신 단계마다 따로 테스트할 수 있게 됐고, 실제로 규정 출처나 일정표를 추가할 때 기존 코드를 거의 건드리지 않아도 됐다.
+파일과 클래스가 많이 늘었다. 처음 코드를 보는 사람은 `main.tsx`부터 따라가야 전체 흐름이 보인다. 즐겨찾기 버튼 하나를 눌러도 서비스, 명령, 기록, 저장소, 이벤트 버스를 차례로 거치니 기능에 비해 단계가 많은 편이다. 대신 단계마다 따로 테스트할 수 있게 됐고, 규정 출처나 일정표를 추가할 때 기존 코드를 거의 건드리지 않아도 됐다.
 
 ## 04 검증 결과
 
@@ -369,8 +561,6 @@ GitHub Actions 워크플로는 세 개다. `ci.yml`은 PR마다 린트, 타입 �
 React Router를 쓰기 때문에 `/login` 같은 주소로 바로 들어오면 nginx가 404를 낼 수 있다. 그래서 없는 경로는 `index.html`을 돌려주도록 `try_files`를 설정했다. 배포는 `deploy/deploy-jcloud.sh` 스크립트로 한다. 빌드한 파일을 올린 뒤 폴더를 한 번에 바꾸고, nginx 설정 검사가 통과하면 다시 불러온다. Firebase 로그인이 되도록 승인된 도메인에 `s.jedutools.io`를 추가했다.
 
 ### 내가 한 일
-
-개인 프로젝트이므로 모든 결정과 결과물은 내 책임이다. 직접 한 일은 다음과 같다.
 
 - 주제와 대상 사용자를 정하고, 넣을 학회 20개를 골랐다.
 - 기능 방향을 정했다. 시제품을 써 보고 투고 계획 기능을 뺐고, 미발표 마감을 지난 회차로 예상해 `(est.)`로 보여 주자는 아이디어를 냈다. 학회별 공식 일정표와 규정을 More에 넣고 공식 단계 이름을 그대로 쓰자고 정했고, 화면 문구는 영어로 통일했다.
